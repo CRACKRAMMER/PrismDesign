@@ -1,0 +1,14 @@
+{
+  "control": {
+    "compact": 30,
+    "default": 36,
+    "comfortable": 44
+  },
+  "gap": {
+    "compact": 8,
+    "default": 12,
+    "comfortable": 16
+  },
+  "duration": 150,
+  "fontSize": 14
+}

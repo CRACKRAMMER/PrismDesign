@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="浏览已上线的项目官网、使用指南和交互示例。" />
+    <title>项目官网 · Projects</title>
+    <link rel="icon" type="image/svg+xml" href="https://admin.crackrammer.com/favicon.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light dark;
+        --ink: #17182b;
+        --muted: #53576c;
+        --line: #dfe2ed;
+        --bg: #fafbfe;
+        --card: #fff;
+        --primary: #5142ce;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #f2f3ff;
+          --muted: #b8bbce;
+          --line: #33364a;
+          --bg: #11121c;
+          --card: #191b28;
+          --primary: #b3aaff;
+        }
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+      header,
+      main {
+        width: min(990px, 88%);
+        margin: auto;
+      }
+      header,
+      header span,
+      .project,
+      .action {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header {
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        height: 86px;
+        font-size: 15px;
+      }
+      header span {
+        font-size: 20px;
+        letter-spacing: -0.6px;
+        font-weight: 680;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 6px;
+      }
+      header a,
+      p {
+        color: var(--muted);
+      }
+      header a:hover,
+      .action {
+        color: var(--primary);
+      }
+      h1 {
+        font-size: clamp(36px, 5vw, 54px);
+        letter-spacing: -0.045em;
+        margin: clamp(54px, 11vh, 125px) 0 32px;
+      }
+      .project {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        overflow: hidden;
+        justify-content: space-between;
+        background: var(--card);
+        padding: 32px 4%;
+      }
+      .project:hover {
+        border-color: var(--primary);
+      }
+      .project > img {
+        width: 40%;
+        max-width: 346px;
+      }
+      h2 {
+        margin: 14px 0 8px;
+        font-size: 30px;
+        line-height: 1.2;
+        letter-spacing: -1px;
+      }
+      p {
+        margin: 0 0 28px;
+      }
+      .action {
+        font-weight: 600;
+        font-size: 15px;
+      }
+      @media (max-width: 640px) {
+        .project {
+          flex-direction: column-reverse;
+          align-items: start;
+          padding: 24px;
+          gap: 18px;
+        }
+        .project > img {
+          align-self: center;
+          width: 80%;
+        }
+        h1 {
+          margin: 34px 0 22px;
+        }
+        h2 {
+          margin-top: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span
+        ><img
+          width="32"
+          height="32"
+          alt=""
+          src="https://admin.crackrammer.com/brand/icon.svg"
+        />Projects</span
+      ><a href="https://crackrammer.com/">返回门户 ↗</a>
+    </header>
+    <main>
+      <h1>项目官网</h1>
+      <a class="project" href="/prism-design/">
+        <div>
+          <img src="/prism-design/mark.svg" alt="" width="42" height="42" />
+          <h2>Prism Design</h2>
+          <p>React 组件库与跨平台设计系统。<br />浏览组件示例，配置外观，试用五个应用模板。</p>
+          <span class="action">进入官网 <span aria-hidden="true">→</span></span>
+        </div>
+        <img src="/prism-design/prism.svg" alt="" />
+      </a>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,81 @@
+{
+  "通用组件": [
+    "Button",
+    "Icon",
+    "Link",
+    "Typography"
+  ],
+  "布局": [
+    "Flex",
+    "Grid",
+    "Divider",
+    "Splitter",
+    "Container",
+    "ScrollArea",
+    "AppShell"
+  ],
+  "导航": [
+    "Menu",
+    "CommandPalette",
+    "Tabs",
+    "Breadcrumb",
+    "Pagination",
+    "Steps",
+    "Dropdown",
+    "SpeedDial"
+  ],
+  "表单与输入": [
+    "Form",
+    "Input",
+    "Textarea",
+    "Mentions",
+    "Upload"
+  ],
+  "选择控件": [
+    "Checkbox",
+    "Radio",
+    "Switch",
+    "Slider",
+    "Segmented",
+    "Rating",
+    "Select",
+    "Combobox",
+    "TreeSelect",
+    "Transfer",
+    "Cascader",
+    "ColorPicker"
+  ],
+  "日期与时间": [
+    "Calendar",
+    "DatePicker",
+    "TimePicker"
+  ],
+  "数据展示": [
+    "Avatar",
+    "Tag",
+    "Card",
+    "Image",
+    "Table",
+    "Tree",
+    "List",
+    "VirtualList",
+    "InfiniteScroll",
+    "Collapse",
+    "Descriptions",
+    "Carousel",
+    "QRCode",
+    "CodeBlock",
+    "DiffViewer",
+    "Watermark"
+  ],
+  "弹层与反馈": [
+    "Dialog",
+    "Popover",
+    "Tooltip",
+    "Toast",
+    "Spinner",
+    "Progress",
+    "Skeleton",
+    "Empty"
+  ]
+}

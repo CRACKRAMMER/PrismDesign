@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>接入验证 · PrismDesign</title>
+    <link rel="icon" href="/mark.svg" />
+    <style>
+      body {
+        margin: 0;
+        color: #242338;
+        background: #f6f7fb;
+        font:
+          15px/1.6 system-ui,
+          sans-serif;
+      }
+      body > header,
+      body > main,
+      body > section {
+        box-sizing: border-box;
+        width: min(800px, 94vw);
+        margin: 32px auto;
+      }
+      body > main {
+        padding: clamp(12px, 3vw, 32px);
+        background: white;
+        border: 1px solid #dcddea;
+        border-radius: 16px;
+        min-height: 240px;
+      }
+      body > main > [data-pd-root] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+      body > header a {
+        color: #5443c8;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      body > header h1 {
+        font-size: 26px;
+        margin: 20px 0 12px;
+      }
+      body > header select,
+      body > header button {
+        font: inherit;
+        padding: 6px 12px;
+        border-radius: 8px;
+        color: inherit;
+        background: white;
+        border: 1px solid #cacadd;
+        max-width: 100%;
+        margin-bottom: 8px;
+      }
+      body > header p,
+      output {
+        color: #585971;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="./#components/Select">‹ PrismDesign 组件文档</a>
+      <h1>接入验证</h1>
+      <label
+        >场景
+        <select id="scenario">
+          <option value="reader">OmniReader · 弹窗内选择</option>
+          <option value="ray">PrismRay · 分组与批量勾选</option>
+          <option value="link">PrismLink · 受裁剪的菜单</option>
+          <option value="rover">PrismRover · 左侧抽屉</option>
+          <option value="legacy">旧菜单与同层点击</option>
+          <option value="nested">嵌套弹窗</option>
+          <option value="keys">长文本与键盘</option>
+          <option value="form">表单与语言覆盖</option>
+          <option value="toast">通知与倒计时</option>
+        </select></label
+      >
+      <button id="restart" type="button">重置</button>
+      <p id="hint"></p>
+    </header>
+    <main></main>
+    <section><strong>回调记录</strong> <output>尚无事件</output></section>
+    <script type="module" src="/src/lab.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,103 @@
+import './releases.mjs'
+import './tokens.mjs'
+import { build } from 'esbuild'
+import { execFileSync } from 'node:child_process'
+import { readdirSync, readFileSync, copyFileSync, rmSync, mkdirSync, cpSync } from 'node:fs'
+import { emit } from './tokens.mjs'
+const tsc = process.execPath
+const modules = Object.keys(
+  JSON.parse(readFileSync('packages/framework/package.json')).dependencies,
+).map((n) => n.split('/')[1])
+rmSync('packages/cli/dist', { recursive: true, force: true })
+for (const pkg of ['tokens', 'headless', ...modules, 'framework', 'tauri', 'react']) {
+  const dir = 'packages/' + pkg,
+    src = dir + '/src',
+    outdir = dir + '/dist'
+  // Native sources were already emitted by the token generator.
+  if (pkg !== 'tokens') rmSync(outdir, { recursive: true, force: true })
+  const entryPoints = readdirSync(src)
+    .filter((x) => /\.tsx?$/.test(x))
+    .map((x) => src + '/' + x)
+  await build({
+    entryPoints,
+    outdir,
+    platform: 'neutral',
+    target: 'es2022',
+    bundle: true,
+    splitting: true,
+    format: 'esm',
+    packages: 'external',
+    loader: { '.module.css': 'local-css' },
+  })
+  execFileSync(
+    tsc,
+    [
+      'node_modules/typescript/bin/tsc',
+      '--declaration',
+      '--emitDeclarationOnly',
+      '--jsx',
+      'react-jsx',
+      '--target',
+      'es2022',
+      '--module',
+      'esnext',
+      '--moduleResolution',
+      'bundler',
+      '--types',
+      'node,vite/client',
+      '--strict',
+      '--skipLibCheck',
+      '--outDir',
+      outdir,
+      ...entryPoints,
+    ],
+    { stdio: 'inherit' },
+  )
+  if (pkg === 'react') {
+    copyFileSync(outdir + '/index.css', outdir + '/styles.css')
+    const catalog = JSON.parse(readFileSync(dir + '/registry.json'))
+    const cli = 'packages/cli/dist'
+    mkdirSync(cli, { recursive: true })
+    if (readFileSync('LICENSE', 'utf8') !== readFileSync('packages/cli/LICENSE', 'utf8'))
+      throw Error('CLI and workspace licenses must match')
+    const entries = await import('../' + outdir + '/index.js')
+    const ids = Object.values(catalog).flat()
+    const missing = ids.filter((k) => !entries[k])
+    if (
+      missing.length ||
+      new Set(ids).size !== ids.length ||
+      Object.keys(entries.fields).length !== ids.length
+    )
+      throw Error('Component inventory: ' + missing)
+    emit('cli', 'registry.json', JSON.stringify(catalog, null, 2))
+    const versions = {}
+    for (const pkg of readdirSync('packages')) {
+      const { name, version } = JSON.parse(readFileSync('packages/' + pkg + '/package.json'))
+      versions[name] = version
+    }
+    emit('cli', 'versions.json', JSON.stringify(versions, null, 2))
+    const mapping = {}
+    for (const file of entryPoints.filter((f) => f.endsWith('.tsx'))) {
+      const name = file.split('/').pop()
+      for (const id of Object.keys(await import('../' + outdir + '/' + name.replace('.tsx', '.js'))))
+        mapping[id] = name
+    }
+    emit('cli', 'source-map.json', JSON.stringify(mapping))
+    cpSync(src, cli + '/react', { recursive: true })
+    for (const p of ['headless', 'tokens'])
+      cpSync('packages/' + p + '/src', cli + '/' + p, { recursive: true })
+    await build({
+      entryPoints: ['packages/tokens/src/appearance.ts'],
+      bundle: true,
+      format: 'esm',
+      outfile: cli + '/appearance.mjs',
+    })
+    cpSync('templates', cli + '/templates', {
+      recursive: true,
+      filter: (p) => !/(^|[\\/])(node_modules|target|dist|gen|\.[^\\/]*)([\\/]|$)/.test(p),
+    })
+    for (const template of readdirSync(cli + '/templates'))
+      copyFileSync('LICENSE', cli + '/templates/' + template + '/LICENSE')
+  }
+}
+await import('./api.mjs')

@@ -1,0 +1,26 @@
+{
+  "name": "@prism-design/theme-core",
+  "version": "0.2.0-preview.7",
+  "license": "MIT",
+  "homepage": "https://projects.crackrammer.com/prism-design/",
+  "publishConfig": {
+    "access": "public",
+    "tag": "preview"
+  },
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    ".": "./dist/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CRACKRAMMER/PrismDesign.git",
+    "directory": "packages/theme-core"
+  }
+}

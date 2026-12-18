@@ -1,0 +1,35 @@
+{
+  "name": "prism-design-workspace",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.4.1",
+  "scripts": {
+    "build": "node scripts/build.mjs && vite build apps/docs",
+    "build:website": "node scripts/build.mjs && node scripts/website.mjs",
+    "dev": "node scripts/build.mjs && vite apps/docs",
+    "check": "tsc --noEmit",
+    "test": "pnpm run build && pnpm run check && node --test tests/*.test.mjs",
+    "test:integration": "pnpm run build && node --test tests/integration.test.mjs",
+    "review:components": "node scripts/review-components.mjs",
+    "test:consumer": "node scripts/consumer.mjs",
+    "preview": "vite preview apps/docs",
+    "preview:prepare": "pnpm test && pnpm run test:consumer && node scripts/preview.mjs",
+    "pack:local": "pnpm --filter '@prism-design/*' pack --pack-destination .artifacts",
+    "test:appearance": "pnpm build && node scripts/consumer.mjs --visual"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@types/node": "24.10.13",
+    "typescript": "5.9.3",
+    "vite": "7.3.1",
+    "esbuild": "0.25.12",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "playwright": "1.62.1",
+    "prettier": "3.6.2",
+    "lucide-react": "0.563.0",
+    "@types/qrcode": "1.5.6"
+  }
+}

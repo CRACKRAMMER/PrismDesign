@@ -1,0 +1,8 @@
+{
+ "core":[9,"4945ce ffffff f6f7fc ffffff 181a2b 606680 d7daea","aaa5ff 000000 11121c 1d1f2e f5f6ff b2b6cc 393d54"],
+ "glass":[14,"125abf ffffff d5eaff f6fbff 102346 455e80 abc4e7","78cfff 000000 0a1a31 173054 f1faff accce8 405e85"],
+ "material":[18,"7c389c ffffff fcf4ff f6e8fd 2d1834 715577 d8c1e1","e5adff 000000 211526 35233c ffeaff d5b8de 60476a"],
+ "fluent":[6,"006e77 ffffff f0f7f8 ffffff 142b2f 4b686c bed5d6","60dce0 000000 0b1c21 142c32 efffff b0cdce 355159"],
+ "paper":[4,"8d4229 ffffff f6efe3 fffaf0 302218 765c4a d9c5aa","ffb187 000000 221b17 32261e fff5e8 ddbea4 614c3b"],
+ "mono":[2,"22232a ffffff f3f4f6 ffffff 141519 575b67 bfc2ca","eceef3 000000 101114 191a1f f9faff bdc1cc 454853"]
+}

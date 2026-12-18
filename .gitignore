@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.artifacts/
+*.tsbuildinfo
+.vite/
+coverage/
+test-results/
+target/
+templates/desktop/src-tauri/gen/
+apps/docs/src/api.json
+.prism/previous.json
+.prism/pending.json
+.prism/writing
+
+# Local reviews, captures, credentials and per-machine settings
+/review-doc/
+.env
+.env.*
+!.env.example
+.npmrc
+.dev.vars*
+.wrangler/
+*.pem
+*.key
+*.log
+.DS_Store

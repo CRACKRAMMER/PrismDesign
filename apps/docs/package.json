@@ -1,0 +1,12 @@
+{
+  "name": "prism-docs",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@prism-design/react": "workspace:*",
+    "@prism-design/headless": "workspace:*",
+    "@prism-design/framework": "workspace:*",
+    "@prism-design/tokens": "workspace:*",
+    "@prism-design/shortcuts": "workspace:*"
+  }
+}

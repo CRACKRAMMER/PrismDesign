@@ -1,0 +1,62 @@
+# 项目官网部署与验收
+
+2026-12-18 已部署到 Cloudflare Workers Static Assets。两个 Worker 独立维护。未使用 Google Cloud 主机、Tunnel、Citadel 后台或登录态。目录沿用已有星环标识，链接回 Waypost。
+
+| 公开入口 | Worker | 绑定方式 | 独立上传目录 |
+| --- | --- | --- | --- |
+| [项目目录](https://projects.crackrammer.com/) | `projects-directory` | Custom Domain `projects.crackrammer.com` | `.artifacts/websites/projects/` |
+| [Prism Design](https://projects.crackrammer.com/prism-design/) | `projects-prism-design` | Route `projects.crackrammer.com/prism-design/*` | `.artifacts/websites/prism-design/` |
+
+目录只列已开放的官网。目录端把 `/prism-design` 永久重定向到 `/prism-design/`。项目内沿用哈希导航，例如 [Button](https://projects.crackrammer.com/prism-design/#components/Button)。项目站的入口文件在其上传目录下的 `prism-design/index.html`。保留这层路径，勿将两个上传目录合并。
+
+## 本地准备
+
+在仓库根目录运行以下命令。构建会刷新本地网站产物，不触发 Cloudflare、npm 或 GitHub 发布。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build:website
+pnpm run check
+node scripts/check-website.mjs
+```
+
+- [构建脚本](scripts/website.mjs) 使用 Vite 的 website 模式，只选取官网入口。构建包含依赖许可声明、六套工坊预设和混合风格。公开站排除应用验证页 integration.html、外观对照页 atlas.html、预览包归档和 review-doc。请勿直接上传 `apps/docs/dist`。
+- [项目目录源码](apps/projects/index.html) 单独维护。更新组件文档时仅发布项目 Worker，目录使用的 `mark.svg` 和 `prism.svg` 保持原路径。
+- [验收脚本](scripts/check-website.mjs) 使用 Playwright Chromium。本地以虚拟目录入口请求站点，真实的路径匹配和跳转由线上检查覆盖。
+
+## 独立部署
+
+在 Cloudflare 中选择要更新的现有 Worker，并在发布前记录当前线上版本。使用 [Workers 静态资源上传接口](https://developers.cloudflare.com/workers/static-assets/direct-upload/) 上传对应目录的完整清单。首次部署使用 Cloudflare 连接完成，未在仓库保存凭据。
+
+1. 对照表格中的 Worker 和目录。资源路径以该上传目录为根，排除 `_headers`、`_redirects`，将两者的文本分别作为 `assets.config._headers`、`assets.config._redirects` 传入。某一文件不存在时省略相应配置。
+2. 采用 `html_handling=auto-trailing-slash` 与 `not_found_handling=none`，按文件类型设置 Content-Type，保留现有域名和路由。散列资源使用长期缓存，HTML 及未带散列的资源允许重新验证。无需开启 workers.dev。
+3. 发布后运行 `node scripts/check-website.mjs --live`，验证官网目录、无尾斜杠跳转、图片、主题、组件刷新、模板以及内部入口和缺失资源的 404。另复测移动布局。
+4. 异常时仅恢复受影响 Worker 的上一版。首次上线没有上一版时，先撤下目录中的对应链接及重定向，再移除该项目的精确路由。不要删除其他项目的路由或共用域名。
+
+版本记录由 Cloudflare 控制台维护。部署前记录当前版本以便回退。
+
+## 2026-12-18 组件外观更新
+
+仅更新 `projects-prism-design`，上线版本为 `a2c86ed6-454b-4da3-a3a8-b70b08904b81`，上一版本为 `9fa85628-a056-445a-97c2-90ac801260fd`。Worker 使用相同路由和 9 个静态文件。未改动项目目录。线上脚本检查通过，覆盖无尾斜杠跳转、组件刷新、图片、模板、工坊 112 项、360 px 下的表格变体与日期弹层、内部页面及缺失文件的 404。版本状态以后续 Cloudflare 记录为准。
+
+## 2026-12-18 预览版 4 文案和单选面板修订
+
+项目站版本 `a8255195-7082-4ce7-988b-00b7c581d677`，上一版 `a2c86ed6-454b-4da3-a3a8-b70b08904b81`。目录版本 `91297158-a09c-4b18-8e5b-c105170dd137`，上一版 `da8cfb21-ea07-437b-a6e0-abb42eb21b9e`。目录页面只调整 Prism Design 的一行介绍，保留路径和跳转。线上验收增加首页版本、元描述、排版示例和项目卡片的检查。单选下拉的交互复测见 `tests/components.test.mjs`。
+
+## 2026-12-18 预览版 5 组件精简与补充
+
+项目站版本 `7b965cc2-2fe3-497c-a5ed-6cfd5edda5fb`，可回退到 `a8255195-7082-4ce7-988b-00b7c581d677`。项目目录版本 `64597f12-6321-491d-87e5-4b5e3e46e2f6`，可回退到 `91297158-a09c-4b18-8e5b-c105170dd137`。目录去掉固定数量，官网从注册表读取 109 项。保留原有域名、路由、缓存及重定向。
+
+首次线上检查仍读到旧版本。重新检查时，9 个公开文件与构建目录逐字节一致。官网、工坊、组件、模板、跳转和内部页面 404 均已通过线上验收。首次线上交互测试访问 VirtualList 时导航超时，整套重跑 16 项通过。npm 和 GitHub Release 未发布。
+
+## 2026-12-18 预览版 6 组件合并与项目配色
+
+仅更新 `projects-prism-design`。当前部署版本 `7e88ca76-7d43-4197-836d-889efa31571f`，上一版 `7b965cc2-2fe3-497c-a5ed-6cfd5edda5fb`。项目目录、域名、路由和缓存设置保持原状。
+
+浏览器检查确认 9 个公开文件与本地构建逐字节相同。官网、80 项工坊选项、模板、移动布局、内部页面 404 和线上 18 项交互测试均通过。旧组件链接显示未找到提示。npm 包和 GitHub Release 未发布。
+
+## 新项目接入
+
+使用小写连字符路径，每个项目选择独立的 `projects-<slug>` Worker。设置资源前缀 `/<slug>/`，发布独立的静态资源目录，再添加 `projects.crackrammer.com/<slug>/*` 路由。先验证项目地址，再给目录添加卡片和无斜杠跳转。避免根级通配路由。路径匹配见 [Cloudflare Workers Routes](https://developers.cloudflare.com/workers/configuration/routing/routes/)。
+
+这些路径共享浏览器源，适合相互信任的公开项目官网。存储键和服务工作线程作用域限定在各项目内，避免使用全站接管。管理入口、敏感会话和不受信任的用户内容使用独立站点。

@@ -1,0 +1,26 @@
+{
+  "productName": "Prism Desktop",
+  "version": "0.1.0",
+  "identifier": "dev.prism.example.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev -- --port 5179 --strictPort",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://localhost:5179",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Prism Desktop",
+        "width": 960,
+        "height": 680
+      }
+    ]
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "icons/icon.png"
+    ]
+  }
+}

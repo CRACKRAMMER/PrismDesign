@@ -1,0 +1,26 @@
+{
+  "name": "prism-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "prism-design sync && vite",
+    "build": "prism-design sync && tsc --noEmit && vite build",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@prism-design/react": "workspace:*",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "@prism-design/tauri": "workspace:*",
+    "@tauri-apps/api": "2.10.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "7.3.1",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@tauri-apps/cli": "2.10.1",
+    "@prism-design/cli": "workspace:*"
+  }
+}

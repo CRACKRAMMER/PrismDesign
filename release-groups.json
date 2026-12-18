@@ -1,0 +1,41 @@
+{
+  "design": [
+    "tokens",
+    "headless",
+    "react",
+    "tailwind",
+    "theme-core",
+    "theme-glass",
+    "theme-material",
+    "theme-fluent",
+    "theme-paper",
+    "theme-mono"
+  ],
+  "framework": [
+    "framework",
+    "state",
+    "i18n",
+    "router",
+    "layout",
+    "storage",
+    "notifications",
+    "permissions",
+    "shortcuts",
+    "theme-manager",
+    "updater",
+    "window"
+  ],
+  "platform": [
+    "tauri"
+  ],
+  "tooling": [
+    "cli"
+  ],
+  "templates": [
+    "minimal",
+    "dashboard",
+    "desktop",
+    "workbench",
+    "mobile"
+  ]
+}
