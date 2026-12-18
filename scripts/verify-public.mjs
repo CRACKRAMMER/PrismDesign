@@ -35,7 +35,10 @@ async function worker() {
       ],
       { timeout: 90000 },
     )
-    const info = JSON.parse(stdout)
+    // npm 12 returns an array even for one exact version.
+    const data = JSON.parse(stdout)
+    if (Array.isArray(data)) assert.equal(data.length, 1, p.name)
+    const info = Array.isArray(data) ? data[0] : data
     assert.equal(info.name, p.name)
     assert.equal(info.version, version)
     assert.equal(info['dist-tags'].preview, version, p.name)
