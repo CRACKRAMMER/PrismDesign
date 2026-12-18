@@ -61,6 +61,12 @@ node scripts/check-website.mjs
 
 63 个组件页包含 113 个代码示例。线上 9 个文件全部返回 200，内容与本地产物逐字节一致。目录跳转、工坊、代码展开、移动视图、模板与内部页面 404 检查通过。Chromium 在线上通过 21 项交互测试，包括确认失败后的重试、目录滚动和日期时间面板定位。
 
+## 2026-12-19 · npm 作用域更新
+
+官网与全部示例已使用 `@crackrammer/prism-design-*`。项目站版本 `b5337a29-6055-49db-8638-c5fb80d0a0da`，上一版 `83db94a5-3f41-492e-aff9-1628bd92e0f0`。对应源码 [0f71528](https://github.com/CRACKRAMMER/PrismDesign/commit/0f71528c0470da82323dbf881637489358f485c3)。项目目录和路由保持原样。
+
+从该提交的干净源码重新构建，官网文件和 24 个 npm 归档均与提交验收的产物逐字节一致。线上 9 个静态文件全部匹配。首次检查中主页和 Input 页加载超时，重跑线上官网检查与 21 项浏览器交互测试全部通过。
+
 ## 新项目接入
 
 使用小写连字符路径，每个项目选择独立的 `projects-<slug>` Worker。设置资源前缀 `/<slug>/`，发布独立的静态资源目录，再添加 `projects.crackrammer.com/<slug>/*` 路由。先验证项目地址，再给目录添加卡片和无斜杠跳转。避免根级通配路由。路径匹配见 [Cloudflare Workers Routes](https://developers.cloudflare.com/workers/configuration/routing/routes/)。
