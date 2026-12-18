@@ -4,7 +4,9 @@ React 19 + TypeScript 组件库、可替换的应用服务与跨平台模板。*
 
 [项目目录](https://projects.crackrammer.com/) · [Prism Design 官网](https://projects.crackrammer.com/prism-design/) · [独立部署与回滚](WEBSITE.md)
 
-预览版本使用 npm 的 preview 标签。线上构建排除内部接入验证页。试接前请先核验 npm 公共安装与 GitHub Release 归档。
+[npm React 包](https://www.npmjs.com/package/@crackrammer/prism-design-react/v/0.2.0-preview.7) · [GitHub 预发布版与校验表](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v0.2.0-preview.7)
+
+24 个公开包已与归档逐包核对。四套隔离消费环境均通过安装和构建验证。线上官网排除内部接入验证页。
 
 ## 快速查看
 
@@ -40,7 +42,7 @@ pnpm dev
 
 ## 接入方式
 
-工作区内通过 workspace 依赖引用各包。公开预览包获批后，在已有 React 19 和 React DOM 19 的工程中锁定版本。首个预览版不使用 latest 标签。请勿安装 npm 暂存期间的 0.0.0-stage 占位版本。
+工作区内通过 workspace 依赖引用各包。在已有 React 19 和 React DOM 19 的工程中锁定版本。首个预览版不使用 latest 标签。请勿安装 npm 暂存期间的 0.0.0-stage 占位版本。
 
 ```sh
 npm install --save-exact @crackrammer/prism-design-react@0.2.0-preview.7
