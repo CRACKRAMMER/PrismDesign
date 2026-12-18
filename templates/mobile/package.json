@@ -8,7 +8,7 @@
     "build": "prism-design sync && tsc --noEmit && vite build"
   },
   "dependencies": {
-    "@prism-design/react": "workspace:*",
+    "@crackrammer/prism-design-react": "workspace:*",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
@@ -17,6 +17,6 @@
     "vite": "7.3.1",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "@prism-design/cli": "workspace:*"
+    "@crackrammer/prism-design-cli": "workspace:*"
   }
 }

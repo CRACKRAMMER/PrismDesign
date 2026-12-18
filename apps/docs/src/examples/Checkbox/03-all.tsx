@@ -1,8 +1,8 @@
 // 全选与半选
 // 仅部分渠道选中时，父项显示半选。由项目持有已选值数组。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const channels = ['邮件', '桌面', '移动端']

@@ -1,8 +1,8 @@
 // 逐级选择
 // 修改上级分类时同步清空下级选择。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const items = [

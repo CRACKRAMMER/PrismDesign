@@ -1,8 +1,8 @@
 // 调整间距
 // 通过 gap 传入像素值，观察下方操作组的间距变化。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [gap, setGap] = useState(12)

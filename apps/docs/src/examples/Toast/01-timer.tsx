@@ -1,8 +1,8 @@
 // 重新计时
 // 点击按钮显示通知。悬停可暂停，移开后继续计时。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [n, set] = useState(0)

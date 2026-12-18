@@ -1,4 +1,4 @@
-import { store } from '@prism-design/state'
+import { store } from '@crackrammer/prism-design-state'
 export function notifications() {
   const queue = store<string[]>([])
   return {

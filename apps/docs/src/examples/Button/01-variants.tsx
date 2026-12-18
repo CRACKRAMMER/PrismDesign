@@ -1,7 +1,7 @@
 // 操作层级
 // 同一组操作只突出一个主要动作。删除等高风险操作使用 danger。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

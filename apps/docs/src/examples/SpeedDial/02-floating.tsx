@@ -1,8 +1,8 @@
 // 容器内悬浮
 // 由容器提供定位，操作组向上展开。这里的悬浮效果通过 CSS 组合实现。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [message, setMessage] = useState('选择操作')

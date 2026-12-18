@@ -1,8 +1,8 @@
 // 日志查看与历史前插
 // 按条目指定行高。加载更早的记录时，使用稳定的行键保持首条可见记录的位置。
 import { useState } from 'react'
-import { VirtualList, Flex, Button } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { VirtualList, Flex, Button } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 const lines = Array.from({ length: 1000 }, (_, i) => ({ id: i + 1, warning: i % 7 === 0 }))
 export default function Example() {

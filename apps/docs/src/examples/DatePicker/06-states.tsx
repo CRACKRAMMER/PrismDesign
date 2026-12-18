@@ -1,7 +1,7 @@
 // 只读与禁用
 // 只读字段仍会随表单提交，禁用字段不参与提交。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

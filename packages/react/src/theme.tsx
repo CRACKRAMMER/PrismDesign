@@ -8,7 +8,7 @@ import {
   parseConfig,
   type PrismConfig,
   type Variables,
-} from '@prism-design/tokens'
+} from '@crackrammer/prism-design-tokens'
 export {
   inspectConfig,
   parseConfig,
@@ -25,7 +25,7 @@ export {
   type ComponentName,
   type PrismConfig,
   type Variables,
-} from '@prism-design/tokens'
+} from '@crackrammer/prism-design-tokens'
 export type { Appearance } from './appearance'
 import { sharedContext } from './context'
 import { LocaleProvider, type LocaleProps } from './locale'
@@ -38,7 +38,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
-export { defaults, preferences, type Preference } from '@prism-design/tokens'
+export { defaults, preferences, type Preference } from '@crackrammer/prism-design-tokens'
 export type PreferenceStore = {
   read(): unknown | Promise<unknown>
   write(p: Preference): void | Promise<void>

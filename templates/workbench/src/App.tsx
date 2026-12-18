@@ -1,6 +1,6 @@
-import { useShortcuts } from '@prism-design/shortcuts/react'
+import { useShortcuts } from '@crackrammer/prism-design-shortcuts/react'
 import { useState } from 'react'
-import * as P from '@prism-design/react'
+import * as P from '@crackrammer/prism-design-react'
 
 export default function App() {
   const [value, set] = useState('workspace')

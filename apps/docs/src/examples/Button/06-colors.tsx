@@ -1,7 +1,7 @@
 // 颜色与变体
 // 同一个 color 可搭配不同 variant。色板随明暗模式变化，六位色值保持固定。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   return (
     <P.Flex vertical>

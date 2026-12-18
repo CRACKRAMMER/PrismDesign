@@ -16,8 +16,8 @@ before(async () => {
     logLevel: 'error',
     entryPoints: ['apps/docs/src/integration.tsx'],
     alias: {
-      '@prism-design/react': resolve('packages/react/dist/index.js'),
-      '@prism-design/react/styles.css': resolve('packages/react/dist/styles.css'),
+      '@crackrammer/prism-design-react': resolve('packages/react/dist/index.js'),
+      '@crackrammer/prism-design-react/styles.css': resolve('packages/react/dist/styles.css'),
     },
     jsx: 'automatic',
     bundle: true,

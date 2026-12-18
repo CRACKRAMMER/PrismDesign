@@ -1,7 +1,7 @@
 // 分栏布局
 // 用 Grid 排列同名字段。原生表单可以通过 getAll 取回全部选项。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

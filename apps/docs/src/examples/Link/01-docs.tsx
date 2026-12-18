@@ -1,7 +1,7 @@
 // 链接样式
 // 通过颜色和字重突出主要链接。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

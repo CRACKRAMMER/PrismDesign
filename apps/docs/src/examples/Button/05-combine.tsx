@@ -1,7 +1,7 @@
 // 逐项覆盖预设
 // primary 提供主色和实心外观。显式传入 variant 只覆盖外观，size 和 shape 可以独立设置。
-import { Button, Flex } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Button, Flex } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

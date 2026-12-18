@@ -1,7 +1,7 @@
 // 图标与文字
 // 通过 icon 添加前置图标。只有图标的操作应提供明确的可访问名称。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const plus = (

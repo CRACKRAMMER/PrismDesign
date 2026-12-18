@@ -1,7 +1,7 @@
 // 垂直排列
 // 用 vertical 纵向排列多个操作组，分别控制组内和组间的间距。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

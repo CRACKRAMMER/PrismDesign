@@ -1,8 +1,8 @@
 // 内容占位
 // 用 loading 在骨架与真实内容之间切换。启用 active 后，动效会尊重减少动态效果的偏好。
 import { useState } from 'react'
-import { Skeleton, Flex, Button } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Skeleton, Flex, Button } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [loading, set] = useState(true)

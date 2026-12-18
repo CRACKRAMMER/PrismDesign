@@ -155,7 +155,7 @@ function sourceFiles(names, ejected) {
       )
     }
     for (const [k, v] of out)
-      if (exported.has(k)) out.set(k, v.replaceAll('@prism-design/headless', './headless'))
+      if (exported.has(k)) out.set(k, v.replaceAll('@crackrammer/prism-design-headless', './headless'))
   }
   if (out.has('ui.module.css'))
     out.set('ui.module.css.d.ts', 'declare const css: Record<string, string>\nexport default css\n')
@@ -318,7 +318,7 @@ function main() {
     const project = JSON.parse(pkg),
       needed = new Set()
     for (const data of out.values()) {
-      for (const [, id] of data.matchAll(/['"](@prism-design\/[a-z-]+|qrcode)['"]/g)) needed.add(id)
+      for (const [, id] of data.matchAll(/['"](@crackrammer\/prism-design-[a-z-]+|qrcode)['"]/g)) needed.add(id)
     }
     if (needed.has('qrcode')) needed.add('@types/qrcode')
     let changed = false
@@ -326,7 +326,7 @@ function main() {
       const range = project.dependencies?.[id] ?? project.devDependencies?.[id]
       if (range) {
         if (
-          id.startsWith('@prism-design/') &&
+          id.startsWith('@crackrammer/prism-design-') &&
           /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(range) &&
           range !== releases[id]
         )

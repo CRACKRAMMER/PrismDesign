@@ -1,4 +1,4 @@
-import * as P from '@prism-design/react'
+import * as P from '@crackrammer/prism-design-react'
 import { useState, createElement, type ComponentType } from 'react'
 const items = [
   { value: 'one', label: '概览', content: '工作区概览' },

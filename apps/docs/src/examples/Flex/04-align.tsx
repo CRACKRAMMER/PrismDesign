@@ -1,7 +1,7 @@
 // 对齐方式
 // 将 align 设为 flex-end，可让不同高度的按钮底部对齐。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

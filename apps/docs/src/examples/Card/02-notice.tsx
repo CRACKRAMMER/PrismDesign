@@ -1,8 +1,8 @@
 // 可关闭通知
 // 用 role="status" 提示进度。紧急警告可改用 role="alert"。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [visible, set] = useState(true)
   return visible ? (

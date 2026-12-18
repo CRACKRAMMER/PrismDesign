@@ -13,8 +13,8 @@ import { launchBrowser } from '../tests/browser.mjs'
 const runFile = promisify(execFile)
 const json = (data) => JSON.stringify(data, null, 2) + '\n'
 const main = `import {createRoot} from 'react-dom/client'
-import {PrismProvider, Button, Select, DiffViewer} from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import {PrismProvider, Button, Select, DiffViewer} from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
   createRoot(document.querySelector('main')!).render(
     <PrismProvider accent="#295f4f" mode="light">
@@ -53,7 +53,7 @@ async function checkPage(cwd, browser) {
 }
 
 // Match the four reviewed web toolchains without reading or installing into any application.
-const profiles = [
+export const profiles = [
   {
     name: 'PrismRay',
     manager: 'npm',
@@ -95,7 +95,7 @@ const profiles = [
     node: '26.6.6',
   },
 ]
-async function checkConsumer(cwd, profile, url, version, browser) {
+export async function checkConsumer(cwd, profile, url, version, browser) {
   const { manager, react, typescript, vite } = profile
   console.log(profile.name, manager, 'React', react, 'TypeScript', typescript, 'Vite', vite)
   mkdirSync(cwd)
@@ -111,11 +111,11 @@ async function checkConsumer(cwd, profile, url, version, browser) {
       throw e
     }
   }
-  write('.npmrc', '@prism-design:registry=' + url + '\n')
+  write('.npmrc', '@crackrammer:registry=' + url + '\n')
   if (manager === 'pnpm') {
     write(
       'pnpm-workspace.yaml',
-      `registries:\n  "@prism-design": "${url}"\nallowBuilds:\n  esbuild: true\n`,
+      `registries:\n  "@crackrammer": "${url}"\nallowBuilds:\n  esbuild: true\n`,
     )
   }
   write(
@@ -128,7 +128,7 @@ async function checkConsumer(cwd, profile, url, version, browser) {
         build:
           'node ./node_modules/typescript/bin/tsc --noEmit && node ./node_modules/vite/bin/vite.js build',
       },
-      dependencies: { '@prism-design/react': version, react, 'react-dom': react },
+      dependencies: { '@crackrammer/prism-design-react': version, react, 'react-dom': react },
       devDependencies: {
         typescript,
         vite,
@@ -173,13 +173,13 @@ async function checkConsumer(cwd, profile, url, version, browser) {
     '-e',
     `
     import assert from 'node:assert/strict'
-    const ui=import.meta.resolve('@prism-design/react')
-    const headless=import.meta.resolve('@prism-design/headless',ui)
+    const ui=import.meta.resolve('@crackrammer/prism-design-react')
+    const headless=import.meta.resolve('@crackrammer/prism-design-headless',ui)
     for(const name of ['react','react-dom']){
       assert.equal(import.meta.resolve(name,ui),import.meta.resolve(name))
       assert.equal(import.meta.resolve(name,headless),import.meta.resolve(name))
     }
-    const {parseConfig}=await import('@prism-design/react')
+    const {parseConfig}=await import('@crackrammer/prism-design-react')
     assert.equal(parseConfig({version:1}).version,1)
   `,
   )
@@ -192,12 +192,12 @@ async function checkConsumer(cwd, profile, url, version, browser) {
 
 export async function verifyPreview(archives, version) {
   const root = mkdtempSync(join(homedir(), '.prism-preview-'))
-  const required = new Set(['@prism-design/react'])
+  const required = new Set(['@crackrammer/prism-design-react'])
   for (const name of required) {
     const pkg = archives.find((p) => p.manifest.name === name)
     assert.ok(pkg, 'Missing package ' + name)
     for (const dep of Object.keys(pkg.manifest.dependencies ?? {}))
-      if (dep.startsWith('@prism-design/')) required.add(dep)
+      if (dep.startsWith('@crackrammer/prism-design-')) required.add(dep)
   }
   const requests = new Set()
   const server = createServer((req, res) => {

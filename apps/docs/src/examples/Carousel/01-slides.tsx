@@ -1,7 +1,7 @@
 // 切换内容
 // 通过前后按钮浏览卡片。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

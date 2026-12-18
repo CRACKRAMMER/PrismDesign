@@ -1,4 +1,4 @@
-import * as P from '@prism-design/react'
+import * as P from '@crackrammer/prism-design-react'
 import { useState } from 'react'
 
 const options = [

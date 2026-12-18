@@ -1,7 +1,7 @@
 // 键盘按键
 // 使用 as="kbd" 标记键盘输入，文字保留按键语义。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   return (
     <span>

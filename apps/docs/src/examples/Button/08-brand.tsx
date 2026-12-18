@@ -1,7 +1,7 @@
 // 项目命名色
 // 在配置里定义浅色与深色色值。通过 CLI 同步后也可以直接传入 color="brand"。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const config = P.parseConfig({
     version: 1,

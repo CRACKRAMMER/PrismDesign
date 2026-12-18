@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import * as P from '@prism-design/react'
+import * as P from '@crackrammer/prism-design-react'
 
 export default function App() {
   const [admin, set] = useState(false),

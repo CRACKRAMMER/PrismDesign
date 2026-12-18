@@ -2,7 +2,7 @@ import { ColorField } from './color-fields'
 import { version } from '../../../packages/react/package.json'
 import { createRoot } from 'react-dom/client'
 import { useState, useEffect, useLayoutEffect } from 'react'
-import * as P from '@prism-design/react'
+import * as P from '@crackrammer/prism-design-react'
 import {
   ArrowRight,
   Check,
@@ -29,7 +29,7 @@ import Dashboard from '../../../templates/dashboard/src/App'
 import Workbench from '../../../templates/workbench/src/App'
 import Desktop from '../../../templates/desktop/src/App'
 import Mobile from '../../../templates/mobile/src/App'
-import '@prism-design/react/styles.css'
+import '@crackrammer/prism-design-react/styles.css'
 import './docs.css'
 
 const names = Object.values(groups).flat()
@@ -538,7 +538,7 @@ function Catalog({ name, section, config }: { config: P.PrismConfig; name: strin
             text={
               'import { ' +
               item +
-              ' } from "@prism-design/react"\nimport "@prism-design/react/styles.css"'
+              ' } from "@crackrammer/prism-design-react"\nimport "@crackrammer/prism-design-react/styles.css"'
             }
           />
           <h3>通过 CLI 添加源码</h3>
@@ -696,10 +696,17 @@ function Guide() {
       <div className="eyebrow">GET STARTED</div>
       <h1>快速开始</h1>
       <p>组件包 {version} 面向 React 19。请使用与项目一致的 React 和 React DOM 版本。</p>
+      <h2>安装预览包</h2>
+      <p>
+        在已有 React 19 和 React DOM 19 的项目中使用确切版本。请先核对{' '}
+        <a href="https://github.com/CRACKRAMMER/PrismDesign/releases">GitHub Releases</a>
+        ，跳过暂存占位版本。
+      </p>
+      <CopyCode text={`npm install --save-exact @crackrammer/prism-design-react@${version}`} />
       <h2>使用组件</h2>
       <CopyCode
         text={
-          'import { PrismProvider, Button } from "@prism-design/react"\nimport "@prism-design/react/styles.css"\n\nexport default function App() {\n  return (\n    <PrismProvider mode="system">\n      <Button preset="primary">保存</Button>\n    </PrismProvider>\n  )\n}'
+          'import { PrismProvider, Button } from "@crackrammer/prism-design-react"\nimport "@crackrammer/prism-design-react/styles.css"\n\nexport default function App() {\n  return (\n    <PrismProvider mode="system">\n      <Button preset="primary">保存</Button>\n    </PrismProvider>\n  )\n}'
         }
       />
       <h2>导入工坊配置</h2>
@@ -709,7 +716,7 @@ function Guide() {
       </p>
       <CopyCode
         text={
-          'import { config } from "./prism/config.generated"\nimport { PrismProvider, Button } from "@prism-design/react"\n\nexport const App = () => (\n  <PrismProvider config={config}>\n    <Button preset="primary" variant="outlined" size="small">保存</Button>\n  </PrismProvider>\n)'
+          'import { config } from "./prism/config.generated"\nimport { PrismProvider, Button } from "@crackrammer/prism-design-react"\n\nexport const App = () => (\n  <PrismProvider config={config}>\n    <Button preset="primary" variant="outlined" size="small">保存</Button>\n  </PrismProvider>\n)'
         }
       />
       <h2>保留项目样式</h2>
@@ -745,7 +752,7 @@ function Guide() {
       <p>只在需要时引入服务。每个请求创建独立应用实例，退出时释放资源。</p>
       <CopyCode
         text={
-          'import { createApp, service, store } from "@prism-design/framework"\nconst app = await createApp([service("count", store(0))])\nawait app.dispose()'
+          'import { createApp, service, store } from "@crackrammer/prism-design-framework"\nconst app = await createApp([service("count", store(0))])\nawait app.dispose()'
         }
       />
     </article>

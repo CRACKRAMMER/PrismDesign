@@ -1,8 +1,8 @@
 // 受控日期
 // 选择交付日期后，下方摘要同步更新。清空输入会撤销选择。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [date, setDate] = useState('2026-12-18')

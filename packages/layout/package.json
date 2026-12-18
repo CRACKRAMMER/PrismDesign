@@ -1,5 +1,5 @@
 {
-  "name": "@prism-design/layout",
+  "name": "@crackrammer/prism-design-layout",
   "version": "0.2.0-preview.7",
   "license": "MIT",
   "homepage": "https://projects.crackrammer.com/prism-design/",
@@ -21,7 +21,7 @@
     }
   },
   "dependencies": {
-    "@prism-design/state": "workspace:*"
+    "@crackrammer/prism-design-state": "workspace:*"
   },
   "repository": {
     "type": "git",

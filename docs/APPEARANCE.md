@@ -30,8 +30,8 @@
 运行 `prism-design sync`，将 `src/prism/config.generated.ts` 纳入 TypeScript 工程。五个模板在启动和构建前自动执行。已有项目将该命令放在类型检查之前，例如 `prism-design sync && tsc --noEmit && vite build`。编辑配置后重新同步。声明和运行时值来自同一份配置，npm 入口和 CLI 复制的源码共用类型及上下文。保留 `.prism/lock.json`，手改生成文件会导致冲突。
 
 ```tsx
-import { Button, Card, PrismProvider } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Button, Card, PrismProvider } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 import { config } from './prism/config.generated'
 
 export function Example() {

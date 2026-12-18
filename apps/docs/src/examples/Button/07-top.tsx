@@ -1,8 +1,8 @@
 // 回到顶部
 // 只滚动当前内容区域，保留页面位置。
 import { useRef } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const ref = useRef<HTMLDivElement>(null)
   return (

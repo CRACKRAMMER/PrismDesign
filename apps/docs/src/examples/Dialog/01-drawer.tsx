@@ -1,8 +1,8 @@
 // 侧边抽屉
 // 通过 placement 选择左右方向，本例允许向右滑动关闭。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [open, set] = useState(false)
   return (

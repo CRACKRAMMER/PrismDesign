@@ -1,8 +1,8 @@
 // 分配成员
 // 点击成员，在可选和已选两列之间移动。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [v, set] = useState(['he'])

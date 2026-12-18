@@ -1,8 +1,8 @@
 // 下拉刷新
 // 从顶部向下拖动超过 75 px，或点击按钮。异步操作完成前忽略重复刷新。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [n, set] = useState(0)
   return (

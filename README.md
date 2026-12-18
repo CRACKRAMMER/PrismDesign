@@ -40,11 +40,17 @@ pnpm dev
 
 ## 接入方式
 
-工作区内的项目通过 workspace 依赖引用各包。以下代码适用于已安装本地包的消费者。
+工作区内通过 workspace 依赖引用各包。公开预览包获批后，在已有 React 19 和 React DOM 19 的工程中锁定版本。首个预览版不使用 latest 标签。请勿安装 npm 暂存期间的 0.0.0-stage 占位版本。
+
+```sh
+npm install --save-exact @crackrammer/prism-design-react@0.2.0-preview.7
+# 需要源码模式或工坊配置同步时再安装 CLI
+npm install --save-dev --save-exact @crackrammer/prism-design-cli@0.2.0-preview.7
+```
 
 ```tsx
-import { Button, Dialog, PrismProvider } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Button, Dialog, PrismProvider } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export function Example() {
   return (
@@ -133,3 +139,7 @@ cargo check --locked --manifest-path templates/desktop/src-tauri/Cargo.toml
 - 记录目标浏览器及原生系统兼容下界、性能预算和可复核的视觉基线，实机验收窗口、托盘和更新流程。
 - 补齐各发布组之间的兼容矩阵与迁移工具。核实包名归属、发布权限和维护策略。
 - 附录 B 的 21 个专业组件和用户自行安装插件继续保留为后续工作。详见[架构审阅稿](ARCHITECTURE.review.md)。
+
+## 核验公开预览包
+
+下载对应 GitHub Release 的 manifest.json。在同版本工作区运行 `node scripts/verify-public.mjs /path/to/manifest.json`，逐包核对 preview 标签、完整性与依赖，随后用四套隔离环境验证公开安装、冻结锁重装、SSR、生产构建和浏览器交互。

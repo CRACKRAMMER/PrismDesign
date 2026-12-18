@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import * as P from '@prism-design/react'
+import * as P from '@crackrammer/prism-design-react'
 
 type Colors = NonNullable<P.PrismConfig['colors']>
 const tones: Record<string, string> = {

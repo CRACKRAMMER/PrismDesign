@@ -1,7 +1,7 @@
 // 状态图标
 // 用路径绘制图标。独立表达状态时，提供可读名称。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

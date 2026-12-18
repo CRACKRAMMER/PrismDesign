@@ -37,7 +37,7 @@ function inspect(file) {
   assert.equal(publishConfig.tag, 'preview', name)
   assert.ok(!manifest.private && !JSON.stringify(manifest).includes('workspace:'), name)
   for (const [id, range] of Object.entries(dependencies))
-    if (id.startsWith('@prism-design/')) assert.equal(range, version, id)
+    if (id.startsWith('@crackrammer/prism-design-')) assert.equal(range, version, id)
   const files = new Set(run('tar', '-tzf', path).trim().split('\n'))
   for (const f of files) {
     assert.ok(!/(^|\/)(node_modules|\.env[^/]*|\.git|\.npmrc|target|\.prism|\.\.)($|\/)/.test(f), f)
@@ -48,9 +48,9 @@ function inspect(file) {
         assert.ok(files.has('package/' + target.replace(/^\.\//, '')), name + ' ' + target)
     }
   }
-  if (['@prism-design/cli', '@prism-design/react'].includes(name))
+  if (['@crackrammer/prism-design-cli', '@crackrammer/prism-design-react'].includes(name))
     assert.ok(files.has('package/README.md'), name)
-  if (name === '@prism-design/cli') {
+  if (name === '@crackrammer/prism-design-cli') {
     const versions = JSON.parse(extract('dist/versions.json'))
     assert.equal(versions[name], version)
     for (const template of JSON.parse(read('release-groups.json')).templates)
@@ -67,14 +67,14 @@ function inspect(file) {
 }
 
 try {
-  run('pnpm', '--filter', '@prism-design/*', 'pack', '--pack-destination', dir)
+  run('pnpm', '--filter', '@crackrammer/prism-design-*', 'pack', '--pack-destination', dir)
   const archives = readdirSync(dir).sort().map(inspect)
   const expected = readdirSync('packages')
-    .map((id) => '@prism-design/' + id)
+    .map((id) => '@crackrammer/prism-design-' + id)
     .sort()
   assert.deepEqual(archives.map((p) => p.manifest.name).sort(), expected)
   const packages = archives.map(({ manifest: { name, dependencies = {} }, file, integrity, sha256 }) => {
-    const requires = Object.keys(dependencies).filter((x) => x.startsWith('@prism-design/'))
+    const requires = Object.keys(dependencies).filter((x) => x.startsWith('@crackrammer/prism-design-'))
     assert.ok(
       requires.every((x) => expected.includes(x)),
       name,

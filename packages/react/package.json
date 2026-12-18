@@ -1,5 +1,5 @@
 {
-  "name": "@prism-design/react",
+  "name": "@crackrammer/prism-design-react",
   "version": "0.2.0-preview.7",
   "license": "MIT",
   "homepage": "https://projects.crackrammer.com/prism-design/",
@@ -31,8 +31,8 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
-    "@prism-design/headless": "workspace:*",
-    "@prism-design/tokens": "workspace:*",
+    "@crackrammer/prism-design-headless": "workspace:*",
+    "@crackrammer/prism-design-tokens": "workspace:*",
     "qrcode": "1.5.4"
   },
   "repository": {

@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@prism-design/react": "workspace:*",
-    "@prism-design/headless": "workspace:*",
-    "@prism-design/framework": "workspace:*",
-    "@prism-design/tokens": "workspace:*",
-    "@prism-design/shortcuts": "workspace:*"
+    "@crackrammer/prism-design-react": "workspace:*",
+    "@crackrammer/prism-design-headless": "workspace:*",
+    "@crackrammer/prism-design-framework": "workspace:*",
+    "@crackrammer/prism-design-tokens": "workspace:*",
+    "@crackrammer/prism-design-shortcuts": "workspace:*"
   }
 }

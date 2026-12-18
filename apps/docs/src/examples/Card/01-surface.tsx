@@ -1,7 +1,7 @@
 // 材质与阴影
 // surface 设置背景材质，shadow 控制投影。卡片内容可以独立选择按钮外观。
-import { Button, Card, Flex } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Button, Card, Flex } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

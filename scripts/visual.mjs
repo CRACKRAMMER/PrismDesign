@@ -58,8 +58,8 @@ async function prepare(dir, cli, url) {
   put(
     'src/main.tsx',
     `import {createRoot} from 'react-dom/client'
- import * as P from '@prism-design/react'
- import '@prism-design/react/styles.css'
+ import * as P from '@crackrammer/prism-design-react'
+ import '@crackrammer/prism-design-react/styles.css'
  import {Button as Copy} from './prism/button'
  import {config} from './prism/config.generated'
  import {Atlas} from './atlas'
@@ -83,7 +83,7 @@ async function prepare(dir, cli, url) {
   }
   put(
     'src/check.tsx',
-    `import {Button} from '@prism-design/react'
+    `import {Button} from '@crackrammer/prism-design-react'
  import {Button as Copy} from './prism/button'
  export const typos=[<Button preset="downlaod"/>,<Copy preset="downlaod"/>,<Button color="brnad"/>,<Copy color="brnad"/>]`,
   )
@@ -97,7 +97,7 @@ async function prepare(dir, cli, url) {
   run(cli, 'sync')
   put(
     'src/check.tsx',
-    `import {Button} from '@prism-design/react'
+    `import {Button} from '@crackrammer/prism-design-react'
  import {Button as Copy} from './prism/button'
  export const valid=[<Button color="brand"/>,<Copy color="brand"/>]`,
   )

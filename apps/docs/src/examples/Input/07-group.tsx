@@ -1,8 +1,8 @@
 // 组合操作
 // 使用 endAdornment 连接输入框与按钮。回车和点击共用同一个提交逻辑。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [text, set] = useState('')
   return (

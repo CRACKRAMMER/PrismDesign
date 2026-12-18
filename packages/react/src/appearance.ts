@@ -9,7 +9,7 @@ import {
   type ComponentName,
   type Visual,
   type PrismConfig,
-} from '@prism-design/tokens'
+} from '@crackrammer/prism-design-tokens'
 import { sharedContext } from './context'
 
 declare global {

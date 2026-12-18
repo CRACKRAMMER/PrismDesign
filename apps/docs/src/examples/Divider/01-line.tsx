@@ -1,7 +1,7 @@
 // 内容分隔
 // 用虚线划分正文和补充信息。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

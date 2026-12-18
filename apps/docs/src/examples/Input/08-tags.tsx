@@ -1,8 +1,8 @@
 // 标签输入
 // 按回车添加，忽略重复项和输入法合成中的按键。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [items, save] = useState(['文档'])
   return (

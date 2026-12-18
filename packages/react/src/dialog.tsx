@@ -3,7 +3,7 @@ import { styled, type Part } from './appearance'
 import { InlineAction } from './inline-action'
 import { useMessages } from './locale'
 import { useState, createContext, useContext, useRef, type ReactNode, type ComponentProps } from 'react'
-import { useDialog, type DialogState } from '@prism-design/headless'
+import { useDialog, type DialogState } from '@crackrammer/prism-design-headless'
 import css from './ui.module.css'
 type Slot = { children?: ReactNode }
 const Context = createContext<ReturnType<typeof useDialog> | null>(null)

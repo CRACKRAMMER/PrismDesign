@@ -1,4 +1,4 @@
-import { PrismProvider, type PrismConfig } from '@prism-design/react'
+import { PrismProvider, type PrismConfig } from '@crackrammer/prism-design-react'
 import { useState, useId, type ComponentType } from 'react'
 import { Code2, Copy, Check, RotateCcw, Link2, AlertCircle } from 'lucide-react'
 

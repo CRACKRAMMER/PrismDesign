@@ -1,8 +1,8 @@
 // 切换预设色
 // 将常用色保存在应用中，按钮与颜色面板共用一个值。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [color, setColor] = useState('#5b48ee')

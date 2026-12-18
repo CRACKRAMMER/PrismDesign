@@ -33,7 +33,7 @@ const root = mkdtempSync(join(tmpdir(), 'prism-consumer-'))
 const run = (cwd, bin, ...args) => execFileSync(bin, args, { cwd, stdio: 'inherit' })
 try {
   const archives = join(root, 'archives')
-  run('.', 'pnpm', '--filter', '@prism-design/*', 'pack', '--pack-destination', archives)
+  run('.', 'pnpm', '--filter', '@crackrammer/prism-design-*', 'pack', '--pack-destination', archives)
   const tarballs = readdirSync(archives)
     .filter((f) => f.endsWith('.tgz'))
     .map((f) => join(archives, f))

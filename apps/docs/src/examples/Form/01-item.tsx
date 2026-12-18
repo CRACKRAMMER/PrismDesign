@@ -1,7 +1,7 @@
 // 表单项与校验
 // Form.Item 将字段名称、标签和错误说明关联到输入框。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   return (
     <P.Form

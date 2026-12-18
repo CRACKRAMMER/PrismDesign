@@ -1,7 +1,7 @@
 // 可搜索的选择器
 // 推荐使用 Select.List。宽度小于 600 px 时切换到底部面板，搜索词和选中项随之保留。
-import { Select } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Select } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

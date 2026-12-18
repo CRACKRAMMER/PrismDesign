@@ -15,7 +15,7 @@
     "test:consumer": "node scripts/consumer.mjs",
     "preview": "vite preview apps/docs",
     "preview:prepare": "pnpm test && pnpm run test:consumer && node scripts/preview.mjs",
-    "pack:local": "pnpm --filter '@prism-design/*' pack --pack-destination .artifacts",
+    "pack:local": "pnpm --filter '@crackrammer/prism-design-*' pack --pack-destination .artifacts",
     "test:appearance": "pnpm build && node scripts/consumer.mjs --visual"
   },
   "devDependencies": {

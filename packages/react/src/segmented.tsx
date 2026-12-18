@@ -1,5 +1,5 @@
 import { useAppearance, type Appearance, type Part } from './appearance'
-import { useSegmented, type ChoiceProps } from '@prism-design/headless'
+import { useSegmented, type ChoiceProps } from '@crackrammer/prism-design-headless'
 import css from './ui.module.css'
 type Group<T extends string> = ChoiceProps<T> & { 'aria-label': string; className?: string }
 export function Segmented<T extends string>(props: Group<T> & Appearance<'Segmented'>) {

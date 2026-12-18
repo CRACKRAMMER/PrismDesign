@@ -1,7 +1,7 @@
 // 一万条记录
 // 滚动时仅挂载视口内的条目和缓冲行。每行的实际高度应与 itemHeight 一致。
-import { VirtualList } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { VirtualList } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 const items = Array.from({ length: 10000 }, (_, index) => index + 1)
 export default function Example() {

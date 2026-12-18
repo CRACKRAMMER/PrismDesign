@@ -1,5 +1,5 @@
 {
-  "name": "@prism-design/framework",
+  "name": "@crackrammer/prism-design-framework",
   "version": "0.2.0-preview.7",
   "license": "MIT",
   "homepage": "https://projects.crackrammer.com/prism-design/",
@@ -25,17 +25,17 @@
     }
   },
   "dependencies": {
-    "@prism-design/state": "workspace:*",
-    "@prism-design/storage": "workspace:*",
-    "@prism-design/i18n": "workspace:*",
-    "@prism-design/router": "workspace:*",
-    "@prism-design/permissions": "workspace:*",
-    "@prism-design/notifications": "workspace:*",
-    "@prism-design/layout": "workspace:*",
-    "@prism-design/shortcuts": "workspace:*",
-    "@prism-design/theme-manager": "workspace:*",
-    "@prism-design/window": "workspace:*",
-    "@prism-design/updater": "workspace:*"
+    "@crackrammer/prism-design-state": "workspace:*",
+    "@crackrammer/prism-design-storage": "workspace:*",
+    "@crackrammer/prism-design-i18n": "workspace:*",
+    "@crackrammer/prism-design-router": "workspace:*",
+    "@crackrammer/prism-design-permissions": "workspace:*",
+    "@crackrammer/prism-design-notifications": "workspace:*",
+    "@crackrammer/prism-design-layout": "workspace:*",
+    "@crackrammer/prism-design-shortcuts": "workspace:*",
+    "@crackrammer/prism-design-theme-manager": "workspace:*",
+    "@crackrammer/prism-design-window": "workspace:*",
+    "@crackrammer/prism-design-updater": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.0.0"

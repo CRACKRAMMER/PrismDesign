@@ -6,7 +6,7 @@ import {
   useSelection,
   type ListChoice,
   type SelectionProps,
-} from '@prism-design/headless'
+} from '@crackrammer/prism-design-headless'
 import { useId, useRef, useState, useLayoutEffect, type ReactNode, type KeyboardEvent } from 'react'
 import { useMessages } from './locale'
 import { InternalButton as Button } from './button'

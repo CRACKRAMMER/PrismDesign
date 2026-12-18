@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState, useRef, type RefObject, type ComponentProps } from 'react'
 import { createPortal } from 'react-dom'
-import { useLayer, type DismissReason } from '@prism-design/headless'
+import { useLayer, type DismissReason } from '@crackrammer/prism-design-headless'
 import s from './ui.module.css'
 
 type Anchor = RefObject<HTMLElement | null>

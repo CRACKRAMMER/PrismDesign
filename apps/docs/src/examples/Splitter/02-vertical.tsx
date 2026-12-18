@@ -1,8 +1,8 @@
 // 上下分栏
 // 通过 value 和 onChange 控制第一栏高度百分比。可用上下方向键调整，按 Home 或 End 跳至边界。
 import { useState } from 'react'
-import { Splitter } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Splitter } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [size, set] = useState(60)

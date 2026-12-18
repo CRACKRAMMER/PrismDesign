@@ -1,4 +1,4 @@
-import { store } from '@prism-design/state'
+import { store } from '@crackrammer/prism-design-state'
 export function router(initial = '/') {
   const route = store(initial)
   return {

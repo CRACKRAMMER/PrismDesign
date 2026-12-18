@@ -1,8 +1,8 @@
 // 筛选设置
 // 搜索词由页面管理，清空后恢复完整列表。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [query, set] = useState('')
   const items = ['通知声音', '消息预览', '桌面通知'].filter((x) => x.includes(query.trim()))

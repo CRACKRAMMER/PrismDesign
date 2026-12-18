@@ -1,4 +1,4 @@
-# @prism-design/cli
+# @crackrammer/prism-design-cli
 
 通过 `prism-design` 在本地创建模板、复制组件源码或检查更新。源码模式使用 React 19、TypeScript 和支持 CSS Modules 的构建工具。
 

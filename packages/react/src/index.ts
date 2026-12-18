@@ -80,6 +80,6 @@ export {
   type ListChoice,
   type SelectionProps,
   type DismissReason,
-} from '@prism-design/headless'
+} from '@crackrammer/prism-design-headless'
 export * from './toast'
 export type { SelectionListProps } from './selection-list'

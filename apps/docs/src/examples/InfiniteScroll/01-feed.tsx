@@ -1,8 +1,8 @@
 // 无限加载文档流
 // 在独立滚动区域内向下滚动，接近末尾时追加下一页，已有内容保持原位。没有更多数据时停止请求。
 import { useState } from 'react'
-import { InfiniteScroll, ScrollArea } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { InfiniteScroll, ScrollArea } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [count, set] = useState(5)

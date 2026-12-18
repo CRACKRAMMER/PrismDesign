@@ -1,8 +1,8 @@
 // 数字验证码
 // 保留前导零，允许粘贴并使用系统的一次性验证码填充。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [pin, set] = useState('')
   return (

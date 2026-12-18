@@ -1,9 +1,9 @@
 // 错误边界
 // 用框架的 React 入口捕获子树渲染错误，用 Empty 展示恢复操作。修改 key 可重新挂载。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
-import { ErrorBoundary } from '@prism-design/framework/react'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
+import { ErrorBoundary } from '@crackrammer/prism-design-framework/react'
 function Preview({ failed }: { failed: boolean }) {
   if (failed) throw Error('示例异常')
   return <p>文档已加载</p>

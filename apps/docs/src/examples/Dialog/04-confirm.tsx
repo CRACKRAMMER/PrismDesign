@@ -1,8 +1,8 @@
 // 异步确认
 // Dialog.Confirm 在请求期间拦截重复提交和关闭，失败后允许重试，成功后由调用方关闭。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [open, set] = useState(false)
   const [failed, fail] = useState(false)

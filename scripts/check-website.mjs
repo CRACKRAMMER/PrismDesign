@@ -75,7 +75,10 @@ try {
     if (hash.startsWith('components/')) {
       await page.getByRole('heading', { name: '代码演示', exact: true }).waitFor()
       await page.locator('.sampleActions').first().getByText('查看代码').click()
-      assert.match(await page.locator('.sample pre:visible').first().innerText(), /@prism-design\/react/)
+      assert.match(
+        await page.locator('.sample pre:visible').first().innerText(),
+        /@crackrammer\/prism-design-react/,
+      )
     }
     if (hash === 'templates/Desktop')
       await page.locator('.chips a.active').filter({ hasText: 'Desktop' }).waitFor()

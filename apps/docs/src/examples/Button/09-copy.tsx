@@ -1,8 +1,8 @@
 // 复制到剪贴板
 // 通过点击事件写入剪贴板。设备拒绝权限时提示手动复制。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [note, set] = useState('复制')
   const text = 'Prism Design'

@@ -205,19 +205,19 @@ importers:
 
   apps/docs:
     dependencies:
-      '@prism-design/framework':
+      '@crackrammer/prism-design-framework':
         specifier: workspace:*
         version: link:../../packages/framework
-      '@prism-design/headless':
+      '@crackrammer/prism-design-headless':
         specifier: workspace:*
         version: link:../../packages/headless
-      '@prism-design/react':
+      '@crackrammer/prism-design-react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@prism-design/shortcuts':
+      '@crackrammer/prism-design-shortcuts':
         specifier: workspace:*
         version: link:../../packages/shortcuts
-      '@prism-design/tokens':
+      '@crackrammer/prism-design-tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
 
@@ -225,37 +225,37 @@ importers:
 
   packages/framework:
     dependencies:
-      '@prism-design/i18n':
+      '@crackrammer/prism-design-i18n':
         specifier: workspace:*
         version: link:../i18n
-      '@prism-design/layout':
+      '@crackrammer/prism-design-layout':
         specifier: workspace:*
         version: link:../layout
-      '@prism-design/notifications':
+      '@crackrammer/prism-design-notifications':
         specifier: workspace:*
         version: link:../notifications
-      '@prism-design/permissions':
+      '@crackrammer/prism-design-permissions':
         specifier: workspace:*
         version: link:../permissions
-      '@prism-design/router':
+      '@crackrammer/prism-design-router':
         specifier: workspace:*
         version: link:../router
-      '@prism-design/shortcuts':
+      '@crackrammer/prism-design-shortcuts':
         specifier: workspace:*
         version: link:../shortcuts
-      '@prism-design/state':
+      '@crackrammer/prism-design-state':
         specifier: workspace:*
         version: link:../state
-      '@prism-design/storage':
+      '@crackrammer/prism-design-storage':
         specifier: workspace:*
         version: link:../storage
-      '@prism-design/theme-manager':
+      '@crackrammer/prism-design-theme-manager':
         specifier: workspace:*
         version: link:../theme-manager
-      '@prism-design/updater':
+      '@crackrammer/prism-design-updater':
         specifier: workspace:*
         version: link:../updater
-      '@prism-design/window':
+      '@crackrammer/prism-design-window':
         specifier: workspace:*
         version: link:../window
       react:
@@ -275,13 +275,13 @@ importers:
 
   packages/layout:
     dependencies:
-      '@prism-design/state':
+      '@crackrammer/prism-design-state':
         specifier: workspace:*
         version: link:../state
 
   packages/notifications:
     dependencies:
-      '@prism-design/state':
+      '@crackrammer/prism-design-state':
         specifier: workspace:*
         version: link:../state
 
@@ -289,10 +289,10 @@ importers:
 
   packages/react:
     dependencies:
-      '@prism-design/headless':
+      '@crackrammer/prism-design-headless':
         specifier: workspace:*
         version: link:../headless
-      '@prism-design/tokens':
+      '@crackrammer/prism-design-tokens':
         specifier: workspace:*
         version: link:../tokens
       qrcode:
@@ -307,7 +307,7 @@ importers:
 
   packages/router:
     dependencies:
-      '@prism-design/state':
+      '@crackrammer/prism-design-state':
         specifier: workspace:*
         version: link:../state
 
@@ -337,7 +337,7 @@ importers:
 
   packages/theme-manager:
     dependencies:
-      '@prism-design/state':
+      '@crackrammer/prism-design-state':
         specifier: workspace:*
         version: link:../state
 
@@ -351,7 +351,7 @@ importers:
 
   packages/updater:
     dependencies:
-      '@prism-design/state':
+      '@crackrammer/prism-design-state':
         specifier: workspace:*
         version: link:../state
 
@@ -359,7 +359,7 @@ importers:
 
   templates/dashboard:
     dependencies:
-      '@prism-design/react':
+      '@crackrammer/prism-design-react':
         specifier: workspace:*
         version: link:../../packages/react
       react:
@@ -369,7 +369,7 @@ importers:
         specifier: 19.2.4
         version: 19.2.4(react@19.2.4)
     devDependencies:
-      '@prism-design/cli':
+      '@crackrammer/prism-design-cli':
         specifier: workspace:*
         version: link:../../packages/cli
       '@types/react':
@@ -387,10 +387,10 @@ importers:
 
   templates/desktop:
     dependencies:
-      '@prism-design/react':
+      '@crackrammer/prism-design-react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@prism-design/tauri':
+      '@crackrammer/prism-design-tauri':
         specifier: workspace:*
         version: link:../../packages/tauri
       '@tauri-apps/api':
@@ -403,7 +403,7 @@ importers:
         specifier: 19.2.4
         version: 19.2.4(react@19.2.4)
     devDependencies:
-      '@prism-design/cli':
+      '@crackrammer/prism-design-cli':
         specifier: workspace:*
         version: link:../../packages/cli
       '@tauri-apps/cli':
@@ -424,7 +424,7 @@ importers:
 
   templates/minimal:
     dependencies:
-      '@prism-design/react':
+      '@crackrammer/prism-design-react':
         specifier: workspace:*
         version: link:../../packages/react
       react:
@@ -434,7 +434,7 @@ importers:
         specifier: 19.2.4
         version: 19.2.4(react@19.2.4)
     devDependencies:
-      '@prism-design/cli':
+      '@crackrammer/prism-design-cli':
         specifier: workspace:*
         version: link:../../packages/cli
       '@types/react':
@@ -452,7 +452,7 @@ importers:
 
   templates/mobile:
     dependencies:
-      '@prism-design/react':
+      '@crackrammer/prism-design-react':
         specifier: workspace:*
         version: link:../../packages/react
       react:
@@ -462,7 +462,7 @@ importers:
         specifier: 19.2.4
         version: 19.2.4(react@19.2.4)
     devDependencies:
-      '@prism-design/cli':
+      '@crackrammer/prism-design-cli':
         specifier: workspace:*
         version: link:../../packages/cli
       '@types/react':
@@ -480,10 +480,10 @@ importers:
 
   templates/workbench:
     dependencies:
-      '@prism-design/react':
+      '@crackrammer/prism-design-react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@prism-design/shortcuts':
+      '@crackrammer/prism-design-shortcuts':
         specifier: workspace:*
         version: link:../../packages/shortcuts
       react:
@@ -493,7 +493,7 @@ importers:
         specifier: 19.2.4
         version: 19.2.4(react@19.2.4)
     devDependencies:
-      '@prism-design/cli':
+      '@crackrammer/prism-design-cli':
         specifier: workspace:*
         version: link:../../packages/cli
       '@types/react':

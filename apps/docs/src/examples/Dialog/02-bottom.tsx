@@ -1,8 +1,8 @@
 // 底部面板
 // 从底部展示一组操作，完成后由调用方收起。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [open, set] = useState(false)
   return (

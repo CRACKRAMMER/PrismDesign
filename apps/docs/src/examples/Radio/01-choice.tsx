@@ -1,7 +1,7 @@
 // 单选组
 // 同一组使用相同的 name，第二个选项使用自定义颜色。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

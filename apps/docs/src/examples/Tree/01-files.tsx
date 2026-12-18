@@ -1,8 +1,8 @@
 // 展开目录
 // 展开分支并选择文件，输出当前标识。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const items = [

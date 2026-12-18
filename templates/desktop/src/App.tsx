@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import * as P from '@prism-design/react'
-import { desktopWindow } from '@prism-design/tauri'
+import * as P from '@crackrammer/prism-design-react'
+import { desktopWindow } from '@crackrammer/prism-design-tauri'
 export default function App() {
   const [win, set] = useState<Awaited<ReturnType<typeof desktopWindow>>>(null)
   const [status, report] = useState('浏览器预览，原生能力不可用')

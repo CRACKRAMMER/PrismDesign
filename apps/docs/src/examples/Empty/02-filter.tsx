@@ -1,8 +1,8 @@
 // 筛选无结果
 // 说明列表为空的原因，并提供清除筛选条件的操作。
 import { useState } from 'react'
-import { Empty, Button } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Empty, Button } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [filtered, set] = useState(true)

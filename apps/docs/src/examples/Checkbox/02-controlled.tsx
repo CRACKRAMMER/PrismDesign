@@ -1,8 +1,8 @@
 // 受控多选框
 // 外部按钮和复选框共用一个状态，原生 change 事件提供最新的 checked。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [enabled, setEnabled] = useState(true)

@@ -1,8 +1,8 @@
 // 横向导航
 // 左右键跳过禁用项，Home 和 End 移动到首尾，回车确认。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [value, set] = useState('home')
   return (

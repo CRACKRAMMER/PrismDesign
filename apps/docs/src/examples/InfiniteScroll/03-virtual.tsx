@@ -1,8 +1,8 @@
 // 按页追加到虚拟列表
 // 将加载入口放在列表底部。InfiniteScroll 决定何时请求，VirtualList 控制页面实际挂载的行数。
 import { useState } from 'react'
-import { VirtualList, InfiniteScroll } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { VirtualList, InfiniteScroll } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [items, set] = useState(() => Array.from({ length: 30 }, (_, i) => i + 1))

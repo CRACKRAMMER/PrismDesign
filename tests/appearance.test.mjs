@@ -125,7 +125,7 @@ test('editor completion offers built-ins and project presets only on their compo
   const { default: ts } = await import('typescript')
   const { resolve } = await import('node:path')
   const file = resolve('apps/docs/src/__completion_probe.tsx')
-  const input = `import {Button,Input} from '@prism-design/react'
+  const input = `import {Button,Input} from '@crackrammer/prism-design-react'
  declare global {interface PrismDesignColors{brand:true} interface PrismDesignPresets {Button:'download'|'toolbar'}}
  const save=<Button preset=""/>
  const color=<Button color=""/>

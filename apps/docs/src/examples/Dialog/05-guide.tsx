@@ -1,8 +1,8 @@
 // 分步引导
 // 用 Dialog 和 Pagination 组织步骤，按 Esc 可随时退出。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [open, set] = useState(false)
   const [page, go] = useState(1)

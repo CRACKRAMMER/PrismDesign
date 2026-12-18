@@ -5,7 +5,7 @@ import {
   type PrismConfig,
   type Variables,
   type Visual,
-} from '@prism-design/react'
+} from '@crackrammer/prism-design-react'
 import themes from '../../../packages/tokens/src/themes.json'
 
 function palette(line: string) {

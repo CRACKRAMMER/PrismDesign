@@ -1,8 +1,8 @@
 // 快捷操作组
 // 展开后选择一个操作，菜单会收起。按 Esc 可取消。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [status, setStatus] = useState('未选择操作')

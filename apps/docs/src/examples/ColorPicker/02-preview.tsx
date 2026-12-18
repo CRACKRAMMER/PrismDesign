@@ -1,8 +1,8 @@
 // 同步预览
 // 手动输入时可能出现不完整的色值。只把合法值用于预览。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [color, setColor] = useState('#087f8c')

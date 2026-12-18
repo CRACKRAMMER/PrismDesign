@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import * as P from '@prism-design/react'
+import * as P from '@crackrammer/prism-design-react'
 import { Demo } from './demo'
 
 // Each open overlay needs its own top layer and focus scope.

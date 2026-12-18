@@ -25,7 +25,7 @@
 
 ## 02　代码组织与依赖方向
 
-**建议采用一个工作区、五个发布组。** 使用 pnpm workspace 管理本仓库，TypeScript 严格模式，React 和 React DOM 由应用提供。优先验证 React 19。候选工具为 Vite、Turborepo、Changesets、Vitest 和 Playwright。包名以 `@prism-design/*` 示意，命名空间归属及具体版本尚待验证。
+**建议采用一个工作区、五个发布组。** 使用 pnpm workspace 管理本仓库，TypeScript 严格模式，React 和 React DOM 由应用提供。优先验证 React 19。候选工具为 Vite、Turborepo、Changesets、Vitest 和 Playwright。包名以 `@crackrammer/prism-design-*` 示意，命名空间归属及具体版本尚待验证。
 
 实线箭头表示依赖方向。虚线表示按环境装配或构建期生成。
 
@@ -80,9 +80,9 @@ tests/{consumer,ssr,visual,accessibility,cli,platform}/
 **最小消费契约。** 纯组件项目和模块化框架项目必须分别构建。前者只依赖设计系统发布组，后者再引入应用框架和已选模块。开发者显式引入样式，避免服务端执行环境需要直接解释 CSS。建议同时提供一份方便上手的 Core 聚合样式和按组件生成的细粒度入口。
 
 ```tsx
-import { Button } from '@prism-design/react/button'
-import '@prism-design/theme-core/tokens.css'
-import '@prism-design/react/button.css'
+import { Button } from '@crackrammer/prism-design-react/button'
+import '@crackrammer/prism-design-theme-core/tokens.css'
+import '@crackrammer/prism-design-react/button.css'
 
 export function SaveAction() {
   return <Button type="submit" variant="primary">保存</Button>

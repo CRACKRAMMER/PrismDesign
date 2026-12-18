@@ -1,8 +1,8 @@
 // 手动加载与重试
 // 关闭 auto 后仅在点击时请求。首次请求模拟失败，重试成功后停止加载，失败不会丢失已读内容。
 import { useRef, useState } from 'react'
-import { InfiniteScroll } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { InfiniteScroll } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [done, set] = useState(false)

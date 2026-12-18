@@ -1,7 +1,7 @@
 // 文字头像
 // 未指定图片时显示名称的前两个字符。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

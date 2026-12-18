@@ -1,7 +1,7 @@
 // 左右分栏
 // 第一栏初始宽度为可用空间的 36%，拖动范围为 20% 到 70%。聚焦分隔条后可用左右方向键调整。
-import { Splitter } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Splitter } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const panel = { padding: 12, background: 'var(--pd-canvas)', borderRadius: 8, height: 144 }

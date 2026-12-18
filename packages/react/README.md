@@ -1,12 +1,12 @@
-# @prism-design/react
+# @crackrammer/prism-design-react
 
 PrismDesign 的 React 19 组件包。提供 63 个组件，均支持独立外观属性、局部配置与项目预设。
 
 宿主需要 React 19 和 React DOM 19。ESM 工程从包入口导入组件，在应用入口加载一次样式。
 
 ```tsx
-import { Button, PrismProvider, Select } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Button, PrismProvider, Select } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export function Example() {
   return (
@@ -37,7 +37,7 @@ Select、Textarea 和 Switch 同时保留基础类与项目类。Switch 的类�
 保留原生 `Select` 的值、事件与表单行为。需要自定义面板时可用 `Select.List`。它以唯一的字符串作为选项标识，单选也返回数组，提交表单时由宿主映射字段。单选下拉选中即收起，按 Esc 可取消。多选和底部面板保留关闭按钮。
 
 ```tsx
-import { Select } from '@prism-design/react'
+import { Select } from '@crackrammer/prism-design-react'
 
 export function Nodes() {
   return (
@@ -68,7 +68,7 @@ export function Nodes() {
 
 ```tsx
 import { useRef, useState } from 'react'
-import { FloatingPanel, handleBack } from '@prism-design/react'
+import { FloatingPanel, handleBack } from '@crackrammer/prism-design-react'
 
 export function LegacyMenu() {
   const anchor = useRef<HTMLButtonElement>(null)
@@ -100,8 +100,8 @@ export function onSystemBack(navigateBack: () => void) {
 
 ```tsx
 import * as React from 'react'
-import { Select, TimePicker, Tag } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Select, TimePicker, Tag } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export function Filters() {
   const [view, setView] = React.useState('list')

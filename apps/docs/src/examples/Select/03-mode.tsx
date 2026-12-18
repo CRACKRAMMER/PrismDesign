@@ -1,8 +1,8 @@
 // 明暗模式切换
 // 用单选值控制局部 PrismProvider，切换仅影响这块预览。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 export default function Example() {
   const [mode, set] = useState<P.Preference['mode']>('system')
   return (

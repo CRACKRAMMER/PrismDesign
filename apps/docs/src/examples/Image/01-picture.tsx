@@ -1,7 +1,7 @@
 // 圆角和阴影
 // 同一张插图使用不同的边角和阴影。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const src =

@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import '@prism-design/react/styles.css'
+import '@crackrammer/prism-design-react/styles.css'
 import { presets } from './presets'
 import { mixed } from './studio'
 import { Atlas } from './atlas'

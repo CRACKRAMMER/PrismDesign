@@ -1,8 +1,8 @@
 // 提交与防重复点击
 // 打开加载状态，提交按钮会显示进度并阻止重复点击。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [busy, setBusy] = useState(false)

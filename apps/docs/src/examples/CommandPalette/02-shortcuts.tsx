@@ -1,9 +1,9 @@
 // 局部快捷键
 // 焦点在示例区域内时按 Alt + K。输入框不触发快捷键。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
-import { useShortcuts } from '@prism-design/shortcuts/react'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
+import { useShortcuts } from '@crackrammer/prism-design-shortcuts/react'
 export default function Example() {
   const [open, set] = useState(false)
   const [status, report] = useState('')

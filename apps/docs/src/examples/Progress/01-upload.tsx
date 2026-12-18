@@ -1,8 +1,8 @@
 // 上传进度
 // 每次点击增加 20%，完成后可以重置。
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   const [n, set] = useState(40)

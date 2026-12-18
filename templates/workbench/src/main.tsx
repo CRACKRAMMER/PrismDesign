@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 import App from './App'
 import project from '../prism.json'
 const config = P.parseConfig(project)

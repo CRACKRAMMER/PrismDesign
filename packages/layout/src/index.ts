@@ -1,4 +1,4 @@
-import { store } from '@prism-design/state'
+import { store } from '@crackrammer/prism-design-state'
 export function layout(initial = { sidebar: true, width: 240 }) {
   const value = store(initial)
   return {

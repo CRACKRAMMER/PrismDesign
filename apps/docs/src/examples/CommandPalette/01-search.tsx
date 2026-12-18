@@ -1,8 +1,8 @@
 // 搜索和执行命令
 // 输入关键词过滤，按上下方向键跳过禁用项，Enter 确认，Esc 关闭并回到触发按钮。应用负责注册全局快捷键。
 import { useState } from 'react'
-import { Button, CommandPalette, Flex } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Button, CommandPalette, Flex } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 const items = [
   { value: 'new', label: '新建文档', keywords: ['create'] },

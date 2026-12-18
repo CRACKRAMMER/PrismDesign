@@ -9,10 +9,10 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@prism-design/react": "workspace:*",
+    "@crackrammer/prism-design-react": "workspace:*",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "@prism-design/tauri": "workspace:*",
+    "@crackrammer/prism-design-tauri": "workspace:*",
     "@tauri-apps/api": "2.10.1"
   },
   "devDependencies": {
@@ -21,6 +21,6 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@tauri-apps/cli": "2.10.1",
-    "@prism-design/cli": "workspace:*"
+    "@crackrammer/prism-design-cli": "workspace:*"
   }
 }

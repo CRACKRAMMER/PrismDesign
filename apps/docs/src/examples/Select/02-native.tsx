@@ -1,7 +1,7 @@
 // 原生表单
 // Select 通过 name 提交单个值，弹出菜单使用当前设备的系统样式。
-import { Select } from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import { Select } from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (

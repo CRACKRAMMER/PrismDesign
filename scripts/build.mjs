@@ -7,7 +7,7 @@ import { emit } from './tokens.mjs'
 const tsc = process.execPath
 const modules = Object.keys(
   JSON.parse(readFileSync('packages/framework/package.json')).dependencies,
-).map((n) => n.split('/')[1])
+).map((n) => n.replace(/^@crackrammer\/prism-design-/, ''))
 rmSync('packages/cli/dist', { recursive: true, force: true })
 for (const pkg of ['tokens', 'headless', ...modules, 'framework', 'tauri', 'react']) {
   const dir = 'packages/' + pkg,

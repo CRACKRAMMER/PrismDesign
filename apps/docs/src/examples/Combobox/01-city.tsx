@@ -1,7 +1,7 @@
 // 输入城市
 // 从候选项中选择，也可以直接输入新城市。
-import * as P from '@prism-design/react'
-import '@prism-design/react/styles.css'
+import * as P from '@crackrammer/prism-design-react'
+import '@crackrammer/prism-design-react/styles.css'
 
 export default function Example() {
   return (
