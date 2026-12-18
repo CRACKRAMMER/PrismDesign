@@ -165,7 +165,14 @@ export async function checkConsumer(cwd, profile, url, version, browser) {
   await run(manager, 'install', '--prefer-offline', ...flags)
   rmSync(join(cwd, 'node_modules'), { recursive: true })
   if (npm) await run('npm', 'ci', '--offline', ...flags)
-  else await run('pnpm', 'install', '--offline', '--frozen-lockfile')
+  else {
+    // pnpm may need full registry metadata for the first frozen policy check.
+    if (url === 'https://registry.npmjs.org/') {
+      await run('pnpm', 'install', '--frozen-lockfile')
+      rmSync(join(cwd, 'node_modules'), { recursive: true })
+    }
+    await run('pnpm', 'install', '--offline', '--frozen-lockfile')
+  }
   await run(
     process.execPath,
     '--experimental-import-meta-resolve',
