@@ -1,8 +1,8 @@
 # Prism Design 与 Ant Design 组件对照
 
-Prism Design 0.2.0-preview.7 · [当前组件清单](COMPONENT_SCOPE.md)
+Prism Design 0.2.0-preview.8 · [当前组件清单](COMPONENT_SCOPE.md)
 
-参考 [Ant Design 总览](https://ant.design/components/overview-cn/)和[日期选择框文档](https://ant.design/components/date-picker-cn/)，以具体操作划分示例。Prism 的 63 个组件页共用检索、交互调试和 API 表。113 个独立示例可复制、重置并通过链接访问。对照以实际功能为准，组件计数受复合控件和应用场景的划分影响。
+参考 [Ant Design 总览](https://ant.design/components/overview-cn/)和[日期选择框文档](https://ant.design/components/date-picker-cn/)，以具体操作划分示例。Prism 的 63 个组件页共用检索、交互调试和 API 表。114 个独立示例可复制、重置并通过链接访问。对照以实际功能为准，组件计数受复合控件和应用场景的划分影响。
 
 ## 同名组件还缺哪些能力
 

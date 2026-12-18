@@ -213,3 +213,41 @@ test('production controls preserve ref, keyboard, event counts, disabled state a
     'three',
   ])
 })
+
+test('public roots, slots and layer order are stable in individual stylesheets', () => {
+  for (const id of ['Checkbox', 'Slider', 'Textarea', 'Form', 'Tag', 'Card']) {
+    const html = renderToStaticMarkup(h(ui[id], {}))
+    assert.match(html, new RegExp('data-pd-component="' + id + '"'))
+    assert.match(html, new RegExp('data-slot="' + id.toLowerCase() + '"'))
+  }
+  const full = readFileSync('packages/react/dist/styles.css', 'utf8')
+  for (const id of [...Object.keys(ui.fields), 'FloatingPanel']) {
+    const slug = id
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2')
+      .replace(/([a-z])([A-Z])/g, '$1-$2')
+      .toLowerCase()
+    const css = readFileSync('packages/react/dist/' + slug + '.css', 'utf8')
+    assert.ok(css.length < full.length, id)
+    assert.match(css, /@layer pd.base, pd.theme, pd.component, pd.override;/)
+  }
+  const button = readFileSync('packages/react/dist/button.css', 'utf8')
+  assert.match(button, /\.ui_button/)
+  assert.doesNotMatch(button, /\.ui_calendar|\.ui_virtualViewport|data-pd-component=Skeleton/)
+})
+test('v1 workshop snapshots match the typed package and explicit overrides win', async () => {
+  const { presets, styles } = await import('../packages/react/dist/presets.js')
+  assert.deepEqual(styles, ['core', 'glass', 'material', 'fluent', 'paper', 'mono'])
+  for (const name of styles) {
+    const data = JSON.parse(readFileSync('packages/tokens/dist/presets/' + name + '.json', 'utf8'))
+    assert.equal(data.version, 1)
+    assert.deepEqual(ui.parseConfig(data), presets[name])
+    const html = renderToStaticMarkup(
+      h(ui.PrismProvider, { config: data }, h(ui.Button, { preset: 'primary', variant: 'link' }, 'x')),
+    )
+    assert.match(html, /data-variant="link"/)
+  }
+  assert.throws(
+    () => ui.parseConfig({ version: 1, components: { Button: { defaults: { variant: 'bad' } } } }),
+    /components.Button.defaults.variant/,
+  )
+})

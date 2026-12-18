@@ -51,8 +51,8 @@ export function Switch(p: ChoiceProps & Appearance<'Switch'>) {
 }
 
 export type CheckboxProps = Omit<CheckProps, 'size' | 'color' | 'type'> &
-  Appearance<'Checkbox'> & { indeterminate?: boolean }
-export function Checkbox(p: CheckboxProps) {
+  Appearance<'Checkbox'> & { indeterminate?: boolean; nativeAppearance?: boolean }
+export function Checkbox({ nativeAppearance, ...p }: CheckboxProps) {
   const { attrs, rest } = useAppearance('Checkbox', p)
-  return <InternalCheckbox {...rest} {...attrs} />
+  return <InternalCheckbox {...rest} {...attrs} data-native-appearance={nativeAppearance || undefined} />
 }

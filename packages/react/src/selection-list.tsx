@@ -58,6 +58,8 @@ function List({
   disabled,
   container,
   gap,
+  align,
+  onEscapeKeyDown,
   allowSameLayerClick,
   ...props
 }: SelectionListProps & Part & { internal: boolean }) {
@@ -146,6 +148,8 @@ function List({
         anchor={anchor}
         container={container}
         gap={gap}
+        align={align}
+        onEscapeKeyDown={onEscapeKeyDown}
         placement={sheet ? 'sheet' : 'bottom'}
         allowSameLayerClick={allowSameLayerClick}
         onDismiss={() => setOpen(false)}

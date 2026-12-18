@@ -14,10 +14,13 @@ const runFile = promisify(execFile)
 const json = (data) => JSON.stringify(data, null, 2) + '\n'
 const main = `import {createRoot} from 'react-dom/client'
 import {PrismProvider, Button, Select, DiffViewer} from '@crackrammer/prism-design-react'
-import '@crackrammer/prism-design-react/styles.css'
+import { presets } from '@crackrammer/prism-design-react/presets'
+import '@crackrammer/prism-design-react/button.css'
+import '@crackrammer/prism-design-react/select.css'
+import '@crackrammer/prism-design-react/diff-viewer.css'
 
   createRoot(document.querySelector('main')!).render(
-    <PrismProvider accent="#295f4f" mode="light">
+    <PrismProvider config={presets.core} accent="#295f4f" mode="light">
       <Button preset="primary">OK</Button>
       <Select className="consumer" options={[{value:'a',label:'A'}]}/>
       <DiffViewer before={'A\\nB'} after={'X\\nA\\nB'}/>

@@ -1,10 +1,10 @@
 # Prism Design
 
-React 19 + TypeScript 组件库、可替换的应用服务与跨平台模板。**0.2.0-preview.7** 提供 [63 个组件](docs/COMPONENT_REVIEW.md) 和 113 个独立示例。参阅[外观配置](docs/APPEARANCE.md)和[升级指南](releases/0.2.0-preview.7.md)。
+React 19 + TypeScript 组件库、可替换的应用服务与跨平台模板。**0.2.0-preview.8** 提供 [63 个组件](docs/COMPONENT_REVIEW.md) 和 114 个独立示例。参阅[外观配置](docs/APPEARANCE.md)和[升级指南](releases/0.2.0-preview.8.md)。
 
 [项目目录](https://projects.crackrammer.com/) · [Prism Design 官网](https://projects.crackrammer.com/prism-design/) · [独立部署与回滚](WEBSITE.md)
 
-[npm React 包](https://www.npmjs.com/package/@crackrammer/prism-design-react/v/0.2.0-preview.7) · [GitHub 预发布版与校验表](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v0.2.0-preview.7)
+[npm React 包](https://www.npmjs.com/package/@crackrammer/prism-design-react/v/0.2.0-preview.8) · [GitHub 预发布版与校验表](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v0.2.0-preview.8)
 
 24 个公开包已与归档逐包核对。四套隔离消费环境均通过安装和构建验证。线上官网排除内部接入验证页。
 
@@ -45,9 +45,9 @@ pnpm dev
 工作区内通过 workspace 依赖引用各包。在已有 React 19 和 React DOM 19 的工程中锁定版本。首个预览版不使用 latest 标签。请勿安装 npm 暂存期间的 0.0.0-stage 占位版本。
 
 ```sh
-npm install --save-exact @crackrammer/prism-design-react@0.2.0-preview.7
+npm install --save-exact @crackrammer/prism-design-react@0.2.0-preview.8
 # 需要源码模式或工坊配置同步时再安装 CLI
-npm install --save-dev --save-exact @crackrammer/prism-design-cli@0.2.0-preview.7
+npm install --save-dev --save-exact @crackrammer/prism-design-cli@0.2.0-preview.8
 ```
 
 ```tsx
@@ -84,12 +84,12 @@ export function Example() {
 
 ```sh
 pnpm run preview:prepare
-(cd .artifacts/previews/0.2.0-preview.7 && sha256sum -c SHA256SUMS)
+(cd .artifacts/previews/0.2.0-preview.8 && sha256sum -c SHA256SUMS)
 ```
 
 该流程只生成本地文件。它构建并运行单元、浏览器、SSR、CLI 与模板测试，检查 24 个包的入口、版本、内部依赖及许可。随后在回环地址启动临时只读包源，分别用 npm 和 pnpm 从确切包名安装，删除安装目录后按锁文件离线重装，再检查 React 单例、严格类型、Vite 生产构建和浏览器中的局部配色与组件。按四个项目的 React、TypeScript 和 Vite 版本分别重跑接入场景，比对组件包及所有内部运行时依赖的锁文件摘要。临时包源仅提供本轮候选包，结束时自动关闭。
 
-输出目录为 `.artifacts/previews/0.2.0-preview.7/`。包含 24 个 tgz、总归档、SHA256SUMS、manifest.json、integration.tsx、许可与说明。再次运行会刷新同版本的本地候选目录。发布前仍需核对版权与命名空间授权，实际发包后另行验证 npm 公开安装、GitHub Release 归档和摘要。当前命令不含发布操作。
+输出目录为 `.artifacts/previews/0.2.0-preview.8/`。包含 24 个 tgz、总归档、SHA256SUMS、manifest.json、integration.tsx、许可与说明。再次运行会刷新同版本的本地候选目录。发布前仍需核对版权与命名空间授权，实际发包后另行验证 npm 公开安装、GitHub Release 归档和摘要。当前命令不含发布操作。
 
 ## CLI 与打包
 

@@ -329,3 +329,133 @@ test('a native app dialog above a registered layer keeps its own Escape and back
   assert.ok(await back(p))
   await p.locator('dialog[open]').waitFor({ state: 'detached' })
 })
+
+test('native light dismiss cannot cancel a draft under a child panel', async (t) => {
+  for (const name of ['native-host', 'registered-host']) {
+    const p = await fixture(t, name, 720)
+    const host = p.locator('dialog')
+    await button(p, 'Open').click()
+    await panel(p).waitFor()
+    await p.mouse.click(8, 8)
+    await panel(p).waitFor({ state: 'detached' })
+    assert.equal(await host.isVisible(), true)
+    assert.equal(await host.getAttribute('closedby'), 'any')
+    assert.equal(await p.getByLabel('Draft').inputValue(), 'draft')
+    assert.deepEqual(await events(p), [])
+    await p.mouse.click(8, 8)
+    await host.waitFor({ state: 'hidden' })
+  }
+})
+test('native guard restores on interrupted gestures and respects host changes', async (t) => {
+  const p = await fixture(t, 'registered-host', 720)
+  for (const end of ['pointercancel', 'blur', 'pointerdown', 'changed', 'removed']) {
+    await button(p, 'Open').click()
+    await panel(p).waitFor()
+    const host = p.locator('dialog')
+    await host.dispatchEvent('pointerdown', { pointerId: 9, button: 0 })
+    assert.equal(await host.getAttribute('closedby'), 'closerequest')
+    const result = await host.evaluate(async (el, end) => {
+      if (end === 'removed') el.remove()
+      else if (end === 'blur') window.dispatchEvent(new Event('blur'))
+      else {
+        if (end === 'changed') el.setAttribute('closedby', 'none')
+        window.dispatchEvent(new PointerEvent(end === 'changed' ? 'pointerup' : end, { pointerId: 9 }))
+      }
+      await Promise.resolve()
+      const current = el.getAttribute('closedby')
+      el.setAttribute('closedby', 'any')
+      return current
+    }, end)
+    assert.equal(result, end === 'changed' ? 'none' : 'any')
+  }
+})
+test('composition leaves Escape alone, editing consumes it before child and parent', async (t) => {
+  const p = await fixture(t, 'registered-host', 720)
+  await button(p, 'Open').click()
+  const editor = p.getByLabel('Editor')
+  await editor.dispatchEvent('keydown', { key: 'Escape', isComposing: true })
+  await editor.dispatchEvent('keydown', { key: 'Escape', keyCode: 229 })
+  assert.deepEqual(await events(p), [])
+  await escape(p)
+  assert.deepEqual(await events(p), ['edit'])
+  assert.ok(await panel(p).isVisible())
+  await escape(p)
+  await panel(p).waitFor({ state: 'detached' })
+  assert.ok(await p.locator('dialog').isVisible())
+  await escape(p)
+  await p.locator('dialog').waitFor({ state: 'hidden' })
+  assert.deepEqual(await events(p), ['edit', 'escape'])
+})
+test('logical end alignment flips vertically and clamps at both viewport edges', async (t) => {
+  for (const rtl of [true, false]) {
+    const p = await fixture(t, rtl ? 'end-rtl' : 'end', 800)
+    const a = button(p, 'Align')
+    await a.click()
+    const pop = panel(p)
+    const rect = await a.boundingBox()
+    const box = await pop.boundingBox()
+    assert.equal(await pop.getAttribute('data-placement'), 'top')
+    assert.ok(Math.abs(rtl ? rect.x - box.x : rect.x + rect.width - box.x - box.width) < 1)
+    await a.evaluate((el, rtl) => (el.parentElement.style.left = rtl ? '720px' : '0px'), rtl)
+    await p.setViewportSize({ width: 799, height: 800 })
+    await p.waitForFunction((rtl) => {
+      const r = document.querySelector('[data-slot=floating-panel]').getBoundingClientRect()
+      return Math.abs(rtl ? innerWidth - r.right - 8 : r.left - 8) < 1
+    }, rtl)
+  }
+})
+test('password opt-out preserves ref, Tab, form and masking, native controls and hidden file events', async (t) => {
+  const p = await fixture(t, 'native-inputs')
+  const field = p.locator('input[name=secret]')
+  assert.equal(await p.locator('[data-slot=password-input]').count(), 0)
+  assert.equal(await field.getAttribute('autocomplete'), 'current-password')
+  await field.fill('sample')
+  await field.press('Tab')
+  assert.equal(await p.evaluate(() => document.activeElement.textContent), 'Submit')
+  await button(p, 'Submit').click()
+  await p.evaluate(() => window.answer(true))
+  await p.locator('[data-slot=password-input] button').click()
+  assert.equal(await field.getAttribute('type'), 'text')
+  for (const enable of [false, true]) {
+    await p.evaluate((v) => window.answer(v), enable)
+    await p.waitForFunction((v) => !!document.querySelector('[data-slot=password-input]') === v, enable)
+    assert.equal(await field.inputValue(), 'sample')
+    assert.equal(await field.getAttribute('type'), 'password')
+  }
+  await button(p, 'Submit').click()
+  assert.equal(await p.locator('input:disabled').inputValue(), 'fixed')
+  assert.equal(await p.locator('[data-native-appearance]').count(), 3)
+  assert.ok(
+    await p
+      .locator('[data-native-appearance]')
+      .evaluateAll((els) => els.every((el) => getComputedStyle(el).appearance !== 'none')),
+  )
+  await p
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'test.txt', mimeType: 'text/plain', buffer: Buffer.from('ok') })
+  assert.deepEqual(await events(p), [[true, 'sample'], [true, 'sample'], 'test.txt'])
+})
+test('measured virtual rows keep the same reading position after resize and prepend', async (t) => {
+  const p = await fixture(t, 'history')
+  const viewport = p.locator('[data-slot=viewport]')
+  await viewport.evaluate((el) => (el.scrollTop = 2700))
+  await p.waitForFunction(() => +document.querySelector('[data-line]').dataset.line > 140)
+  const [id, y, initial] = await viewport.evaluate((el) => {
+    const line = Array.from(el.querySelectorAll('[data-line]')).find(
+      (node) => node.getBoundingClientRect().bottom > el.getBoundingClientRect().top,
+    )
+    return [+line.dataset.line, line.getBoundingClientRect().top, line.parentElement.offsetTop]
+  })
+  const row = p.locator('[data-line="' + id + '"]')
+  await p.locator('[data-line="' + (id - 1) + '"]').evaluate((el) => (el.style.height = '110px'))
+  await p.waitForFunction(
+    ([id, y, initial]) =>
+      document.querySelector('[data-line="' + id + '"]').parentElement.offsetTop > initial &&
+      document.querySelector('[data-line="' + id + '"]').getBoundingClientRect().top === y,
+    [id, y, initial],
+  )
+  await p.evaluate(() => window.answer(true))
+  await p.waitForFunction(() => document.querySelector('[data-slot=viewport]').scrollTop > 5800)
+  assert.equal((await row.boundingBox()).y, y)
+  assert.ok((await p.locator('[data-line]').count()) < 20)
+})

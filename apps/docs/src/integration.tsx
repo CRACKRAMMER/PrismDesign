@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useState, useRef } from 'react'
+import { useState, useRef, useLayoutEffect } from 'react'
 import * as P from '@crackrammer/prism-design-react'
 import '@crackrammer/prism-design-react/styles.css'
 
@@ -150,8 +150,107 @@ function Forced() {
     </P.Dialog>
   )
 }
+function Host({ register }: { register: boolean }) {
+  const panel = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => {
+    panel.current!.setAttribute('closedby', 'any')
+    panel.current!.showModal()
+  }, [])
+  P.useLayer({
+    open: register,
+    modal: true,
+    panel,
+    onDismiss: (r) => {
+      log(r)
+      panel.current!.close()
+    },
+  })
+  const [edit, set] = useState(true)
+  return (
+    <dialog ref={panel}>
+      <P.Input defaultValue="draft" aria-label="Draft" />
+      <P.Popover
+        trigger="Open"
+        onEscapeKeyDown={(e) => {
+          if (edit) {
+            e.preventDefault()
+            set(false)
+            log('edit')
+          }
+        }}
+      >
+        <input aria-label="Editor" />
+      </P.Popover>
+    </dialog>
+  )
+}
+function NativeInputs() {
+  const ref = useRef<HTMLInputElement>(null)
+  const [toggle, set] = useState(false)
+  window.answer = set
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        log([
+          ref.current === e.currentTarget.elements.namedItem('secret'),
+          new FormData(e.currentTarget).get('secret'),
+        ])
+      }}
+    >
+      <P.Input
+        name="secret"
+        autoComplete="current-password"
+        ref={ref}
+        type="password"
+        visibilityToggle={toggle}
+      />
+      <button type="submit">Submit</button>
+      <P.Input type="password" visibilityToggle={false} disabled value="fixed" clearable />
+      <P.Input type="search" nativeAppearance />
+      <P.Checkbox nativeAppearance defaultChecked />
+      <P.Slider nativeAppearance />
+      <P.Input hidden type="file" onChange={(e) => log(e.target.files?.[0].name)} />
+    </form>
+  )
+}
+const historyItems = Array.from({ length: 1000 }, (_, i) => i)
+function HistoryList() {
+  const [all, set] = useState(false)
+  window.answer = set
+  return (
+    <P.VirtualList
+      measure
+      height={200}
+      items={all ? historyItems : historyItems.slice(100)}
+      itemKey={(id) => id}
+      itemHeight={34}
+      renderItem={(id) => (
+        <div data-line={id} style={{ height: id % 2 ? 25 : 45 }}>
+          {id}
+        </div>
+      )}
+    />
+  )
+}
 function Sample({ name }: { name: string }) {
   switch (name) {
+    case 'native-host':
+    case 'registered-host':
+      return <Host register={name === 'registered-host'} />
+    case 'native-inputs':
+      return <NativeInputs />
+    case 'history':
+      return <HistoryList />
+    case 'end':
+    case 'end-rtl':
+      return (
+        <div dir={name === 'end' ? 'ltr' : 'rtl'} style={{ position: 'fixed', bottom: 10, left: 300 }}>
+          <P.Popover trigger="Align" align="end">
+            <div style={{ width: 170 }}>Panel</div>
+          </P.Popover>
+        </div>
+      )
     case 'initial':
       return (
         <P.Dialog title="Parent" defaultOpen>

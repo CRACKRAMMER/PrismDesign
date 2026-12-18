@@ -5,6 +5,7 @@ type Layer = {
   panel: HTMLElement
   anchor?: HTMLElement | null
   modal?: boolean
+  onEscapeKeyDown?: (event: KeyboardEvent) => void
   passThrough: () => boolean
   close: (reason: DismissReason) => void
 }
@@ -33,10 +34,39 @@ function consume(event: Event) {
   event.preventDefault()
   event.stopImmediatePropagation()
 }
+// Chromium may run native light dismiss *before* pointerup, after the child
+// unmounts. A cancel listener in the layer stack cannot protect an unregistered host.
+function protectHost(dialog: Element, id: number) {
+  const original = dialog.getAttribute('closedby')
+  const win = dialog.ownerDocument.defaultView
+  if (original?.toLowerCase() !== 'any' || !win) return
+  dialog.setAttribute('closedby', 'closerequest')
+  const finish = (e: PointerEvent) => {
+    if (e.pointerId === id) restore()
+  }
+  const restore = () => {
+    observer.disconnect()
+    win.removeEventListener('pointerdown', restore, true)
+    win.removeEventListener('pointercancel', finish, true)
+    win.removeEventListener('pointerup', finish, true)
+    win.removeEventListener('blur', restore)
+    if (dialog.getAttribute('closedby') === 'closerequest') dialog.setAttribute('closedby', original)
+  }
+  const observer = new win.MutationObserver(() => {
+    if (!dialog.isConnected || !dialog.hasAttribute('open')) restore()
+  })
+  observer.observe(dialog.ownerDocument, { childList: true, subtree: true })
+  observer.observe(dialog, { attributes: true, attributeFilter: ['open'] })
+  win.addEventListener('pointerdown', restore, true)
+  win.addEventListener('pointercancel', finish, true)
+  win.addEventListener('pointerup', finish, true)
+  win.addEventListener('blur', restore)
+}
 // A pointerdown that closes the last layer must still suppress the following click.
 function suppressGesture(doc: Document, id: number) {
   const cancel = () => {
-    doc.removeEventListener('pointerdown', cancel, true)
+    doc.defaultView?.removeEventListener('blur', cancel)
+    doc.defaultView?.removeEventListener('pointerdown', cancel, true)
     doc.removeEventListener('pointercancel', cancel, true)
     doc.removeEventListener('pointerup', up, true)
     doc.removeEventListener('click', click, true)
@@ -53,7 +83,8 @@ function suppressGesture(doc: Document, id: number) {
     consume(event)
     cancel()
   }
-  doc.addEventListener('pointerdown', cancel, true)
+  doc.defaultView?.addEventListener('blur', cancel)
+  doc.defaultView?.addEventListener('pointerdown', cancel, true)
   doc.addEventListener('pointercancel', cancel, true)
   doc.addEventListener('pointerup', up, true)
   doc.addEventListener('click', click, true)
@@ -71,8 +102,10 @@ function install(doc: Document) {
       event.keyCode === 229
     )
       return
+    if (!event.repeat) layer.onEscapeKeyDown?.(event)
+    const handled = event.defaultPrevented
     consume(event)
-    if (!event.repeat) layer.close('escape')
+    if (!event.repeat && !handled && top(doc) === layer) layer.close('escape')
   }
   const cancel = (event: Event) => {
     const layer = top(doc)
@@ -90,6 +123,7 @@ function install(doc: Document) {
     const target = path[0] as HTMLElement
     if (!layer.passThrough() || target.closest?.('dialog[open]') !== modal || target === modal) {
       consume(event)
+      if (modal && target === modal) protectHost(modal, event.pointerId)
       suppressGesture(doc, event.pointerId)
     }
     layer.close('outside')
@@ -117,6 +151,8 @@ export function useLayer(options: {
   onDismiss: (reason: DismissReason) => void
   modal?: boolean
   allowSameLayerClick?: boolean
+  /** Call preventDefault() to consume Escape in a nested editor. */
+  onEscapeKeyDown?: (event: KeyboardEvent) => void
   restoreFocus?: boolean
 }) {
   const { open, panel, anchor, modal } = options
@@ -135,6 +171,7 @@ export function useLayer(options: {
       panel: el,
       anchor: trigger,
       modal,
+      onEscapeKeyDown: (e) => latest.current.onEscapeKeyDown?.(e),
       passThrough: () => !!latest.current.allowSameLayerClick,
       close(reason) {
         restore = reason !== 'outside' || !latest.current.allowSameLayerClick

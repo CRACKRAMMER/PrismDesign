@@ -237,8 +237,14 @@ function Textarea({ skin, className, ...p }: R.ComponentProps<'textarea'> & Part
 export { Checkbox, Radio, Switch, type CheckboxProps } from './checkbox'
 export { Card, type CardProps } from './card'
 
-const Slider = ({ skin, ...p }: Entry & Part) => (
-  <input {...skin} {...p} data-slot="slider" type="range" />
+const Slider = ({ skin, nativeAppearance, ...p }: Entry & Part & { nativeAppearance?: boolean }) => (
+  <input
+    {...skin}
+    {...p}
+    data-slot="slider"
+    data-native-appearance={nativeAppearance || undefined}
+    type="range"
+  />
 )
 function Avatar({
   skin,

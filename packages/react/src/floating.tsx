@@ -44,6 +44,7 @@ export function useFloatingPosition(
   placement: Placement = 'bottom',
   gap = 6,
   matchAnchorWidth = false,
+  align: 'start' | 'end' = 'start',
 ) {
   useLayoutEffect(() => {
     const a = anchor.current,
@@ -78,7 +79,8 @@ export function useFloatingPosition(
           : below < p.offsetHeight && above > below
       p.dataset.placement = top ? 'top' : 'bottom'
       style.maxHeight = Math.max(0, Math.min(height - 2 * edge, top ? above : below)) + 'px'
-      const left = win.getComputedStyle(a).direction === 'rtl' ? rect.right - p.offsetWidth : rect.left
+      const rtl = win.getComputedStyle(a).direction === 'rtl'
+      const left = rtl !== (align === 'end') ? rect.right - p.offsetWidth : rect.left
       style.left = Math.max(x + edge, Math.min(left, x + width - edge - p.offsetWidth)) + 'px'
       style.top =
         Math.max(
@@ -108,12 +110,14 @@ export function useFloatingPosition(
       viewport?.removeEventListener('resize', update)
       viewport?.removeEventListener('scroll', update)
     }
-  }, [anchor, panel, open, placement, gap, matchAnchorWidth])
+  }, [anchor, panel, open, placement, gap, matchAnchorWidth, align])
 }
 
 export type FloatingOptions = {
   container?: HTMLElement | null
   allowSameLayerClick?: boolean
+  align?: 'start' | 'end'
+  onEscapeKeyDown?: (event: KeyboardEvent) => void
   placement?: Placement
   gap?: number
 }
@@ -149,6 +153,8 @@ function MountedPanel({
   open,
   onDismiss,
   allowSameLayerClick,
+  align,
+  onEscapeKeyDown,
   placement,
   gap,
   focusOnOpen,
@@ -159,7 +165,7 @@ function MountedPanel({
   ...rest
 }: Props) {
   const panel = useRef<HTMLDivElement>(null)
-  useLayer({ anchor, panel, open, onDismiss, allowSameLayerClick, restoreFocus })
+  useLayer({ anchor, panel, open, onDismiss, allowSameLayerClick, onEscapeKeyDown, restoreFocus })
   useLayoutEffect(() => {
     const p = panel.current!,
       a = anchor.current!
@@ -190,7 +196,7 @@ function MountedPanel({
       media.removeEventListener('change', inherit)
     }
   }, [anchor, focusOnOpen])
-  useFloatingPosition(anchor, panel, open, placement, gap, matchAnchorWidth)
+  useFloatingPosition(anchor, panel, open, placement, gap, matchAnchorWidth, align)
   return (
     <div
       tabIndex={-1}

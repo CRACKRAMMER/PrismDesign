@@ -1,6 +1,6 @@
 {
   "name": "@crackrammer/prism-design-react",
-  "version": "0.2.0-preview.7",
+  "version": "0.2.0-preview.8",
   "license": "MIT",
   "homepage": "https://projects.crackrammer.com/prism-design/",
   "publishConfig": {
@@ -20,7 +20,18 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./*.css": "./dist/styles.css",
+    "./*.css": "./dist/*.css",
+    "./index.css": "./dist/styles.css",
+    "./basic.css": "./dist/styles.css",
+    "./controls.css": "./dist/styles.css",
+    "./application.css": "./dist/styles.css",
+    "./floating.css": "./dist/floating-panel.css",
+    "./selection-list.css": "./dist/select.css",
+    "./pickers.css": "./dist/styles.css",
+    "./suggestions.css": "./dist/combobox.css",
+    "./inline-action.css": "./dist/input.css",
+    "./qr.css": "./dist/qr-code.css",
+    "./qrcode.css": "./dist/qr-code.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js"

@@ -126,3 +126,30 @@ export function Filters() {
 ### 组合用法
 
 字段标签使用 Form.Item，密码输入使用 Input type="password"，拖入文件使用 Upload drop。DatePicker showTime 组合日期与时间，DatePicker.Range 与 TimePicker.Range 提供区间。Dropdown 支持 triggerMode="contextMenu"，ScrollArea 支持 onRefresh。[查看完整示例](https://projects.crackrammer.com/prism-design/#components/Dialog/confirm)。
+
+## preview.8 接入选项
+
+- `<Input type="password" visibilityToggle={false} />` 不增加密码包装层或按钮。默认开启。关闭时恢复掩码，清空按钮和前后缀由各自的属性控制。Input、Checkbox、Slider 支持 `nativeAppearance`，可撤销控件自身的样式层，保留项目覆盖。系统外观可能随平台变化。
+- Popover、Dropdown、FloatingPanel、Select.List 的 `align` 默认为 `start`。传入 `end` 可在 LTR 靠右、RTL 靠左。直接使用定位 hook 时第七个参数为 align。底部面板仍按视口定位。
+- `useLayer` 和以上浮层支持 `onEscapeKeyDown(event)`。有编辑草稿时调用 `event.preventDefault()` 并退出编辑，可阻止本次 Esc 关闭浮层。原生弹窗嵌套场景请将子层挂到所属 dialog 内。
+- `<VirtualList measure itemHeight={40} ... />` 使用估计高度定位，再测量实际渲染的行，前插数据、行高变化时按首条可见记录恢复位置。请提供唯一且稳定的 itemKey，不要用数组下标。固定行高和已知高度函数无需启用测量。
+
+## 样式和预设分发
+
+只用少量组件时可按英文组件名的小写连字符形式导入样式，例如 `button.css`、`virtual-list.css`、`qr-code.css`。组件内部使用的基础控件已包含在内。自行组合的子组件需要各自的样式。独立入口会重复包含公共规则，组件较多时推荐只导入一次 styles.css。
+
+```tsx
+import { Button, PrismProvider } from '@crackrammer/prism-design-react'
+import { presets } from '@crackrammer/prism-design-react/presets'
+import '@crackrammer/prism-design-react/button.css'
+
+export const Save = () => (
+  <PrismProvider config={presets.paper}>
+    <Button preset="primary">保存</Button>
+  </PrismProvider>
+)
+```
+
+六套配置的名称为 core、glass、material、fluent、paper、mono。需要单份 JSON 的项目可直接依赖相同版本的 tokens 包，从 `@crackrammer/prism-design-tokens/presets/paper.json` 导入。随 npm 版本锁定快照，配置格式为 v1。不要原地修改共享对象。显式视觉属性优先于快捷预设，快捷预设优先于组件默认值。
+
+Checkbox、Slider、Textarea、Form、Tag、Card 保证公开 data-pd-component 名称、对应小写 data-slot 和 pd.base、pd.theme、pd.component、pd.override 的层级顺序。不要依赖内部生成类名。

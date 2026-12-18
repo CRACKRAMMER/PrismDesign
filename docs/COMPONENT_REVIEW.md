@@ -1,10 +1,10 @@
 # Prism Design 组件复审
 
-2026-12-18 · 0.2.0-preview.7 · [在线组件目录](https://projects.crackrammer.com/prism-design/#components/Button)
+2026-12-19 · 0.2.0-preview.8 · [在线组件目录](https://projects.crackrammer.com/prism-design/#components/Button)
 
 ## 复审结论
 
-本轮按行为重新划分组件边界，合并 17 个目录项并移除独立入口。现有 63 个组件、113 个可独立运行的代码示例。按钮、标签、输入、布局、菜单与对话框等组合场景见[组件清单](COMPONENT_SCOPE.md)。应用升级需要调整导入、JSX 和配置，详见[版本说明](../releases/0.2.0-preview.7.md)。
+preview.8 保留上一版的组件边界，补充原生宿主保护、编辑器分层退出、密码输入可选操作、逻辑末端定位、动态行高、稳定样式接口、按组件样式和工坊预设导出。现有 63 个组件、114 个可独立运行的代码示例。按钮、标签、输入、布局、菜单与对话框等组合场景见[组件清单](COMPONENT_SCOPE.md)。应用升级需要调整导入、JSX 和配置，详见[版本说明](../releases/0.2.0-preview.8.md)。
 
 颜色检查覆盖 16 个公开 color 字段、浅深色值、实心按钮的前景色、无效输入、名称冲突、工坊导出与类型补全。另检查菜单跳过禁用选项、三种弹窗关闭、明暗切换的作用域和失效文档链接。
 
@@ -13,6 +13,13 @@
 标签原来直接输出浏览器按钮，示例收到移除事件后只更新提示。现在关闭键与通知共用图标及焦点样式，示例移除实体并提供撤销。密码框的显隐文字原来会被宽输入框挤到换行，现改为内部定宽图标。起止时间原来交给系统控件，现使用主题面板与 24 小时值。日期时间分步选择，避免滚动后误触。数值框、滑块示例补了可访问名称，排序表头取消系统按钮外观。
 
 所有组件页都提供对应的 TSX 源码、复制、重置和直达链接。点击目录中可见的组件保持目录滚动位置。日期和时间视图预留相同空间，时间列仅在内部滚动。
+
+### preview.8 验收记录
+
+- 79 项自动测试通过。四套隔离消费工程均完成锁文件重装、严格类型、SSR、生产构建和 22 项交互测试。新增 6 项覆盖原生弹层、手势中断、编辑退出、逻辑对齐、输入与动态测高，另在 Firefox 与 WebKit 中通过。
+- 63 个组件页在 Chromium、Firefox、WebKit 下各测 360 与 1280 像素宽度，378 页次未发现脚本所查问题。各引擎原有 21 项交互测试通过。六套配置和混合外观完成 168 对截图、5,292 次组件对照。
+- 复审中发现按需导入的通用 font 规则会覆盖先前组件的行高。已改为逐条选择器筛选，增加正反导入顺序测试。63 份演示的采样计算样式与全量入口一致。独立样式包含共享规则，使用多个入口仍可能增加体积。
+- 测试结果适用于库和隔离工程。桌面原生容器、Android 真机和读屏软件需要在应用内验证。
 
 ### preview.7 验收记录
 
@@ -28,7 +35,7 @@
 
 - 统一外观用 Select.List、日期时间系列及 ColorPicker。原生 Select 仍保留表单、事件和 ref 语义，展开面板随平台变化。日期、时间和颜色的 native 选项同理。默认面板用文本输入，可按 ↓ 打开、Esc 取消。日期及时间约束沿用浏览器的校验能力。保存前检查有效性，尤其是手输未完成的内容。
 - Checkbox、Radio、Switch、Slider、Progress 保留原生语义，主题控制外观。强制颜色模式尊重系统高对比度。文件、输入法、软键盘、复制权限仍由设备管理。Dialog、浮层和折叠项使用平台的语义与焦点机制，旧 WebView 需要设备验证。
-- 组件样式依赖 PrismProvider 和一次全局 styles.css 导入。应用在公开变量和 data-slot 上覆盖样式，避免依赖 CSS Modules 生成名。跨端统一目标包括颜色、尺寸、焦点、禁用和反馈，系统字体及平台辅助功能仍可能有差异。
+- 组件样式使用 PrismProvider 与全量或按组件的 CSS 入口。应用在公开变量和 data-slot 上覆盖样式，避免依赖 CSS Modules 生成名。跨端统一目标包括颜色、尺寸、焦点、禁用和反馈，系统字体及平台辅助功能仍可能有差异。
 
 ### 验证方法
 
@@ -128,7 +135,7 @@ PD_LIVE_WEBSITE=1 node --test tests/components.test.mjs
 | [Table](https://projects.crackrammer.com/prism-design/#components/Table) | 主题表头与行选择框 | 列排序更新 aria-sort，行选择按键值回传 |
 | [Tree](https://projects.crackrammer.com/prism-design/#components/Tree) | 缩进与折叠标记 | 父项展开，叶项触发选择 |
 | [List](https://projects.crackrammer.com/prism-design/#components/List) | 默认无序列表，时间轴使用有序列表 | 内容顺序由应用提供 |
-| [VirtualList](https://projects.crackrammer.com/prism-design/#components/VirtualList) | 按需挂载可见行 | 逐行指定高度，历史前插保持可见记录，底部可组合加载 |
+| [VirtualList](https://projects.crackrammer.com/prism-design/#components/VirtualList) | 按需挂载可见行 | 自动测高或逐行指定高度，历史前插保持可见记录，底部可组合加载 |
 | [InfiniteScroll](https://projects.crackrammer.com/prism-design/#components/InfiniteScroll) | 加载、重试和结束状态 | 观察器与手动入口共用防重逻辑 |
 | [Collapse](https://projects.crackrammer.com/prism-design/#components/Collapse) | 折叠摘要和展开内容 | 保留 details、summary 键盘行为 |
 | [Descriptions](https://projects.crackrammer.com/prism-design/#components/Descriptions) | 键值分列 | 读取标签与对应值 |

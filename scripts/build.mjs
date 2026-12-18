@@ -1,3 +1,4 @@
+import { componentCSS } from './component-css.mjs'
 import './releases.mjs'
 import './tokens.mjs'
 import { build } from 'esbuild'
@@ -33,6 +34,7 @@ for (const pkg of ['tokens', 'headless', ...modules, 'framework', 'tauri', 'reac
     tsc,
     [
       'node_modules/typescript/bin/tsc',
+      '--resolveJsonModule',
       '--declaration',
       '--emitDeclarationOnly',
       '--jsx',
@@ -53,6 +55,12 @@ for (const pkg of ['tokens', 'headless', ...modules, 'framework', 'tauri', 'reac
     ],
     { stdio: 'inherit' },
   )
+  if (pkg === 'tokens') {
+    const { presets } = await import('../packages/tokens/dist/presets.js')
+    mkdirSync(outdir + '/presets', { recursive: true })
+    for (const [id, config] of Object.entries(presets))
+      emit(pkg, 'presets/' + id + '.json', JSON.stringify(config, null, 2))
+  }
   if (pkg === 'react') {
     copyFileSync(outdir + '/index.css', outdir + '/styles.css')
     const catalog = JSON.parse(readFileSync(dir + '/registry.json'))
@@ -62,6 +70,7 @@ for (const pkg of ['tokens', 'headless', ...modules, 'framework', 'tauri', 'reac
       throw Error('CLI and workspace licenses must match')
     const entries = await import('../' + outdir + '/index.js')
     const ids = Object.values(catalog).flat()
+    await componentCSS(outdir, ids)
     const missing = ids.filter((k) => !entries[k])
     if (
       missing.length ||

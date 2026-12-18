@@ -1,5 +1,12 @@
 import { InlineAction } from './inline-action'
-import { useState, useRef, type ComponentProps, type ReactNode } from 'react'
+import {
+  useState,
+  useRef,
+  useLayoutEffect,
+  useImperativeHandle,
+  type ComponentProps,
+  type ReactNode,
+} from 'react'
 import { useMessages } from './locale'
 import css from './ui.module.css'
 
@@ -7,6 +14,8 @@ import { useAppearance, type Appearance } from './appearance'
 export type InputProps = Omit<ComponentProps<'input'>, 'size'> &
   Appearance<'Input'> & {
     htmlSize?: number
+    visibilityToggle?: boolean
+    nativeAppearance?: boolean
     clearable?: boolean
     onClear?: () => void
     clearLabel?: string
@@ -19,6 +28,9 @@ export function Input({ htmlSize, ...props }: InputProps) {
 }
 export function InternalInput({
   className = '',
+  ref,
+  visibilityToggle = true,
+  nativeAppearance,
   clearable,
   onClear,
   clearLabel,
@@ -26,14 +38,40 @@ export function InternalInput({
   endAdornment,
   ...props
 }: ComponentProps<'input'> &
-  Pick<InputProps, 'clearable' | 'onClear' | 'clearLabel' | 'startAdornment' | 'endAdornment'>) {
+  Pick<
+    InputProps,
+    | 'visibilityToggle'
+    | 'nativeAppearance'
+    | 'clearable'
+    | 'onClear'
+    | 'clearLabel'
+    | 'startAdornment'
+    | 'endAdornment'
+  >) {
   const t = useMessages()
   const group = useRef<HTMLSpanElement>(null)
   const [visible, setVisible] = useState(false)
-  const password = props.type === 'password'
+  const password = props.type === 'password' && visibilityToggle
+  const fieldRef = useRef<HTMLInputElement>(null)
+  const saved = useRef<string | undefined>(undefined)
+  const grouped = !!(clearable || startAdornment || endAdornment)
+  // Switching wrappers remounts the native input. Preserve uncontrolled values.
+  useLayoutEffect(() => {
+    const el = fieldRef.current!
+    if (saved.current !== undefined && props.value == null && el.type !== 'file')
+      el.value = saved.current
+    saved.current = undefined
+    if (!password) setVisible(false)
+    return () => {
+      saved.current = el.type === 'file' ? undefined : el.value
+    }
+  }, [password, grouped])
+  useImperativeHandle(ref, () => fieldRef.current!, [password, grouped])
   const control = (
     <input
       {...props}
+      ref={fieldRef}
+      data-native-appearance={nativeAppearance || undefined}
       type={password && visible ? 'text' : props.type}
       data-slot="input"
       className={css.input + ' ' + className}

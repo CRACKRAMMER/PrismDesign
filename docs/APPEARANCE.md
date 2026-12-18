@@ -1,6 +1,6 @@
 # Prism Design 外观迁移与验收
 
-本地开发版使用版本 1 的 `prism.json`。六套风格放在官网工坊，项目加载一份配置。组件按属性渲染，应用可以继续控制明暗、密度、字号、强调色和动效。
+`prism.json` 使用版本 1。官网工坊和应用可共用 `@crackrammer/prism-design-react/presets` 的六套配置。需要单一快照时可直接依赖相同版本的 tokens 包，从 `@crackrammer/prism-design-tokens/presets/glass.json` 等路径导入。组件按属性渲染，应用可以继续控制明暗、密度、字号、强调色和动效。
 
 ## 在项目中使用
 

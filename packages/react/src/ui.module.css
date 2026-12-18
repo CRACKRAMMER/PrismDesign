@@ -1705,3 +1705,26 @@
     padding: 18px;
   }
 }
+
+@layer pd.component {
+  /* Opt out only from the component layer, retaining host and user styles. */
+  input[data-pd-component][data-slot][data-native-appearance='true'],
+  input[data-pd-component][data-slot][data-native-appearance='true']::before {
+    all: revert-layer;
+  }
+  input[data-slot='input'][data-native-appearance='true']::-webkit-search-cancel-button {
+    all: revert-layer;
+  }
+  input[data-slot='slider'][data-native-appearance='true']::-webkit-slider-runnable-track {
+    all: revert-layer;
+  }
+  input[data-slot='slider'][data-native-appearance='true']::-webkit-slider-thumb {
+    all: revert-layer;
+  }
+  input[data-slot='slider'][data-native-appearance='true']::-moz-range-track {
+    all: revert-layer;
+  }
+  input[data-slot='slider'][data-native-appearance='true']::-moz-range-thumb {
+    all: revert-layer;
+  }
+}

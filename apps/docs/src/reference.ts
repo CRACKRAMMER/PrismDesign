@@ -37,7 +37,8 @@ export const matches = (item: string, q: string) =>
 export const intro: Record<string, string> = {
   InfiniteScroll:
     '滚动到列表底部时自动加载下一页，追加到已有内容之后。数据量很大时，可配合 VirtualList 限制渲染的行数。',
-  VirtualList: '只渲染可见行及前后的少量缓冲行。适合长列表与日志查看，支持固定行高和按条目指定高度。',
+  VirtualList:
+    '只渲染可见行及前后的少量缓冲行。适合长列表与日志查看，支持固定行高、逐行指定高度和自动测高。',
   CommandPalette:
     '在当前页面搜索并执行命令。方向键切换选项，Enter 执行，Esc 关闭。由应用注册快捷键并判断权限。',
   Splitter:
@@ -47,10 +48,12 @@ export const intro: Record<string, string> = {
   DatePicker:
     '使用 DatePicker 选择日期，传入 showTime 可继续选择时间。选择起止日期时使用 DatePicker.Range。',
   TimePicker: '选择时间，使用 TimePicker.Range 设置起止时间。两端采用相同的时间格式和约束。',
-  Input: '用 type 指定密码、数字或搜索输入，使用 startAdornment 和 endAdornment 组合前后操作。',
+  Input:
+    '用 type 指定密码、数字或搜索输入，使用 visibilityToggle={false} 关闭密码显隐按钮，使用 startAdornment 和 endAdornment 组合前后操作。',
   ScrollArea: '独立滚动区域。传入 onRefresh 后可从顶部下拉刷新，也可点击刷新按钮。',
   Form: '用 Form.Item 关联表单项的标签、错误提示与输入框。',
-  Dropdown: '点击触发器打开操作菜单。使用 triggerMode="contextMenu" 支持右键或 Shift + F10。',
+  Dropdown:
+    '点击触发器打开操作菜单。align="end" 沿触发器末端对齐。使用 triggerMode="contextMenu" 支持右键或 Shift + F10。',
   Button: '触发保存、提交或删除等操作。同一组操作建议只突出一个主要按钮。',
   Checkbox: '独立切换一个选项，或在一组选项中选择多项。只能选一项时使用 Radio。',
   Flex: '使用 vertical 纵向排列，wrap 允许换行，gap 设置间距。配合 role="toolbar" 可组织工具栏。',
@@ -117,7 +120,11 @@ export const descriptions: Record<string, string> = {
   iconOnly: '纯图标按钮，需提供 aria-label',
   onDismiss: '显示关闭按钮，点击后通知调用方',
   vertical: '纵向布局',
-  align: '交叉轴对齐',
+  align: '布局对齐或浮层相对触发器的逻辑对齐方向',
+  nativeAppearance: '保留浏览器原生外观，仍可使用项目样式',
+  visibilityToggle: '密码输入框显示显隐按钮，关闭后移除密码专用外层',
+  measure: '按实际内容测量行高，未挂载行使用 itemHeight 估算',
+  onEscapeKeyDown: '按 Esc 时优先处理，调用 preventDefault() 保留当前层',
   justify: '主轴对齐',
   wrap: '允许换行',
   gap: '间距',
@@ -148,11 +155,15 @@ export const descriptions: Record<string, string> = {
 }
 export const defaults: Record<string, Record<string, string>> = {
   InfiniteScroll: { threshold: '80', auto: 'true' },
-  VirtualList: { height: '280', overscan: '3' },
+  Input: { visibilityToggle: 'true', nativeAppearance: 'false' },
+  Slider: { nativeAppearance: 'false' },
+  Dropdown: { align: 'start' },
+  Popover: { align: 'start' },
+  VirtualList: { measure: 'false', height: '280', overscan: '3' },
   Splitter: { min: '10', max: '90', step: '2', defaultValue: '50', orientation: 'horizontal' },
   Skeleton: { loading: 'true', rows: '1', avatar: 'false', active: 'false' },
   Button: { type: 'button', variant: 'outlined', color: 'default', size: 'medium', loading: 'false' },
-  Checkbox: { wrapLabel: 'true', indeterminate: 'false' },
+  Checkbox: { nativeAppearance: 'false', wrapLabel: 'true', indeterminate: 'false' },
 }
 export const pickerNames = ['DatePicker', 'TimePicker', 'ColorPicker']
 export const faq: Record<string, [string, string]> = {
