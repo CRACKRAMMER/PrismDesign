@@ -102,12 +102,16 @@ export async function checkConsumer(cwd, profile, url, version, browser) {
   const { manager, react, typescript, vite } = profile
   console.log(profile.name, manager, 'React', react, 'TypeScript', typescript, 'Vite', vite)
   mkdirSync(cwd)
+  const publicRegistry = url === 'https://registry.npmjs.org/'
   const write = (name, data) => writeFileSync(join(cwd, name), data)
   const run = async (cmd, ...args) => {
     try {
       // Vite preview sets NODE_ENV on the parent. Subsequent installs still need devDependencies.
       const env = { ...process.env }
       delete env.NODE_ENV
+      // Never reuse metadata from a previous preview during public verification.
+      // Keep the same private cache for the subsequent offline frozen reinstall.
+      if (publicRegistry && cmd === 'pnpm') env.XDG_CACHE_HOME = join(cwd, '.cache')
       return await runFile(cmd, args, { cwd, timeout: 120000, env })
     } catch (e) {
       console.error(e.stdout, e.stderr)
@@ -165,12 +169,12 @@ export async function checkConsumer(cwd, profile, url, version, browser) {
   )
   const npm = manager === 'npm'
   const flags = npm ? ['--no-audit', '--no-fund', '--ignore-scripts'] : []
-  await run(manager, 'install', '--prefer-offline', ...flags)
+  await run(manager, 'install', ...(publicRegistry ? [] : ['--prefer-offline']), ...flags)
   rmSync(join(cwd, 'node_modules'), { recursive: true })
   if (npm) await run('npm', 'ci', '--offline', ...flags)
   else {
     // pnpm may need full registry metadata for the first frozen policy check.
-    if (url === 'https://registry.npmjs.org/') {
+    if (publicRegistry) {
       await run('pnpm', 'install', '--frozen-lockfile')
       rmSync(join(cwd, 'node_modules'), { recursive: true })
     }
