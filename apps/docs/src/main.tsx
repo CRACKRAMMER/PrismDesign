@@ -52,10 +52,10 @@ const routes = {
 }
 const templates = { Minimal, Dashboard, Desktop, Workbench, Mobile }
 // Update only after the public npm package is verified.
-const publishedVersion = '1.0.0'
+const publishedVersion = '1.1.0'
 const packageSpec = `@crackrammer/prism-design-react@${publishedVersion}`
 const install = `npm install --save-exact ${packageSpec}`
-const upcoming = version !== publishedVersion
+const npmPending = version !== publishedVersion
 const patterns = [
   { value: 'VirtualList/logs', label: '日志查看', keywords: ['LogViewer', '日志搜索'] },
   { value: 'Tree/manager', label: '文件管理', keywords: ['FileManager', '文件浏览'] },
@@ -74,6 +74,9 @@ const commands = Object.entries(groups).flatMap(([group, list]) =>
   })),
 )
 const repo = 'https://github.com/CRACKRAMMER/PrismDesign'
+const releaseUrl = repo + '/releases/tag/v' + version
+// Optional packages can reach npm independently of the core.
+const npmExtensions = new Set(['code-editor'])
 const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
 const base = import.meta.env.BASE_URL
 const store = P.browserStore(base === '/' ? undefined : 'prism-design:' + base + ':preferences')
@@ -660,7 +663,7 @@ function Catalog({ name, section, config }: { config: P.PrismConfig; name: strin
       <article key={item}>
         <div className="eyebrow">
           组件 / {category}
-          {upcoming && ` · v${version} 预览`}
+          {npmPending && <a href={releaseUrl}> · v{version} 归档</a>}
         </div>
         <h1 aria-label={item}>
           {item} <span>{chinese(item)}</span>
@@ -857,18 +860,23 @@ function Guide() {
     <article className="reading">
       <div className="eyebrow">GET STARTED</div>
       <h1>快速开始</h1>
-      {upcoming && (
+      {npmPending && (
         <p>
-          本站演示 v{version} 的组件与模板，该版本尚未发布。下方命令安装的是已发布的 v{publishedVersion}
-          ，部分新增 API 和示例需要等 v{version} 发布后才能使用。
+          本站演示 v{version}。可从 <a href={releaseUrl}>GitHub 下载完整归档并查看安装步骤</a>。 npm
+          尚未发布全部 v{version} 包，以下命令安装 v{publishedVersion}。
         </p>
       )}
-      <h2>安装组件库</h2>
+      <h2>通过 npm 安装</h2>
       <p>
         在已有 React 19 和 React DOM 19 的项目中安装指定版本。版本变化见{' '}
         <a href="https://github.com/CRACKRAMMER/PrismDesign/releases">GitHub Releases</a>。
       </p>
       <CopyCode text={install} />
+      {!npmPending && npmExtensions.size < catalog.length && (
+        <p>
+          部分可选扩展暂时仅提供 <a href={releaseUrl}>GitHub 归档</a>。请在各扩展页查看获取方式。
+        </p>
+      )}
       <h2>使用组件</h2>
       <CopyCode
         text={
@@ -931,7 +939,11 @@ function Templates({ name }: { name: string }) {
     <article className="reading">
       <div className="eyebrow">STARTER TEMPLATES</div>
       <h1>应用模板</h1>
-      {upcoming && <p>当前预览 v{version} 模板，公开版 CLI 生成的内容可能有所不同。</p>}
+      {npmPending && (
+        <p>
+          本站展示 v{version} 模板。<a href={releaseUrl}>下载同版 CLI 和模板</a>。
+        </p>
+      )}
       <nav className="chips">
         {Object.keys(templates).map((t) => (
           <a key={t} className={t === current ? 'active' : ''} href={'#templates/' + t}>
@@ -1069,9 +1081,9 @@ function App() {
         {home && (
           <section className="hero">
             <div>
-              <a href={repo + '/releases'} className="release">
+              <a href={releaseUrl} className="release">
                 <i /> v{version}
-                {upcoming && ' · 文档预览'}
+                {npmPending && ' · 下载完整归档'}
                 <ChevronRight size={13} />
               </a>
               <h1>
@@ -1183,7 +1195,10 @@ function App() {
             <Catalog config={config} section={section} name={name} />
           ) : page === 'extensions' ? (
             <Suspense fallback={<p>加载扩展…</p>}>
-              <Extensions name={name} upcoming={upcoming} />
+              <Extensions
+                name={name}
+                archiveUrl={npmPending || !npmExtensions.has(name) ? releaseUrl : undefined}
+              />
             </Suspense>
           ) : page === 'templates' ? (
             <Templates name={name} />

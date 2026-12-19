@@ -47,7 +47,7 @@ function Source({ current }: { current: (typeof entries)[number] }) {
     </details>
   )
 }
-export default function Extensions({ name, upcoming }: { name: string; upcoming: boolean }) {
+export default function Extensions({ name, archiveUrl }: { name: string; archiveUrl?: string }) {
   const current = entries.find((e) => e.id === name) ?? entries[0]
   const { Demo } = current
   return (
@@ -63,7 +63,16 @@ export default function Extensions({ name, upcoming }: { name: string; upcoming:
       <section key={current.id}>
         <p>
           v{version}
-          {upcoming && ' · 本地候选，尚未发布'}
+          {archiveUrl ? (
+            <a href={archiveUrl}> · 从 GitHub 下载扩展包与安装说明</a>
+          ) : (
+            <a
+              href={`https://www.npmjs.com/package/@crackrammer/prism-design-${current.id}/v/${version}`}
+            >
+              {' '}
+              · npm
+            </a>
+          )}
         </p>
         <h1>{current.name}</h1>
         <p>{current.description}</p>

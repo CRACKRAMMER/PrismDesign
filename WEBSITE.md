@@ -89,6 +89,14 @@ node scripts/check-website.mjs
 
 线上 11 个文件与部署目录逐字节相同。21 项线上交互测试、390 px 下 63 个组件和 125 个示例、首页、安装命令、工坊、模板、缺失路由与内部页面 404 检查通过。
 
+## 2026-12-20 · 1.1.0 正式版
+
+[GitHub Release](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v1.1.0) 归档包含 33 个包。下载后 39 项校验通过，npm 与 pnpm 均能用归档安装并冻结重装。首批 npm 上线原有 24 个包及 CodeEditor，已逐项核对 latest、SHA-512 和下载 SHA-256。四套公开安装配置各通过 31 项交互。官网的 npm 指令已指向 [React 1.1.0](https://www.npmjs.com/package/@crackrammer/prism-design-react/v/1.1.0)。其余扩展在 npm 可安装之前链接到同版 GitHub 归档。
+
+独立 Worker `projects-prism-design` 的版本 `193d930e-5cab-40d3-ba20-d4da280d1997` 承接 100% 流量。此前的归档入口版本为 `a988ebe4-1d38-457c-90f7-07660e26b645`。本次只更新项目站，保留原目录与路由，部署时补入两个上版入口引用的哈希资源。新旧首页实际请求成功，75 个静态文件与部署目录逐字节一致。
+
+390 px 下核对 63 个核心组件和 127 个示例、表格筛选与模板排序。9 个可选扩展在 320 px 深色和 1280 px 浅色下逐页验证下载链接、代码与 API，无横向溢出。首轮归档站点检查等候媒体元数据超时，独立复测音频与视频正常，最终上线后重新验证了按需加载、两份媒体时长、PDF Worker、目录入口、安装指令、路径跳转和内部页 404。
+
 ## 新项目接入
 
 使用小写连字符路径，每个项目选择独立的 `projects-<slug>` Worker。设置资源前缀 `/<slug>/`，发布独立的静态资源目录，再添加 `projects.crackrammer.com/<slug>/*` 路由。先验证项目地址，再给目录添加卡片和无斜杠跳转。避免根级通配路由。路径匹配见 [Cloudflare Workers Routes](https://developers.cloudflare.com/workers/configuration/routing/routes/)。

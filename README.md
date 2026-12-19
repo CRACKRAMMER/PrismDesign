@@ -6,7 +6,7 @@ React 19 + TypeScript 组件库、可替换的应用服务与跨平台模板。*
 
 [npm React 包](https://www.npmjs.com/package/@crackrammer/prism-design-react) · [GitHub Releases](https://github.com/CRACKRAMMER/PrismDesign/releases)
 
-[1.1.0 版本说明](releases/1.1.0.md) · [复审与验收范围](docs/RELEASE-REVIEW-1.1.0.md) · [1.0.0 正式版](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v1.0.0)
+[1.1.0 正式版下载与本地安装](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v1.1.0) · [版本说明](releases/1.1.0.md) · [复审与验收范围](docs/RELEASE-REVIEW-1.1.0.md) · [1.0.0 正式版](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v1.0.0)
 
 **9 个可选包**共提供 11 个组件，涵盖[文件与工具](docs/EXTENSIONS-1.1.0.md)和[音视频](docs/MEDIA-1.1.0.md)。打开官网的 `#extensions/media` 可试用独立音频、视频节点。使用核心组件时无需安装扩展。
 
@@ -44,12 +44,14 @@ pnpm dev
 
 ## 接入方式
 
+**1.1.0 的核心包、CLI 和 CodeEditor 已可从 npm 安装。** 其他 8 个扩展包可从 [GitHub 正式版归档](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v1.1.0) 下载。
+
 工作区内通过 workspace 依赖引用各包。在已有 React 19 和 React DOM 19 的工程中锁定版本。从本地归档迁移时，更新依赖和锁文件，确认能从 npm 重新安装后再移除旧归档。
 
 ```sh
-npm install --save-exact @crackrammer/prism-design-react@1.0.0
+npm install --save-exact @crackrammer/prism-design-react@1.1.0
 # 需要源码模式或工坊配置同步时再安装 CLI
-npm install --save-dev --save-exact @crackrammer/prism-design-cli@1.0.0
+npm install --save-dev --save-exact @crackrammer/prism-design-cli@1.1.0
 ```
 
 ```tsx

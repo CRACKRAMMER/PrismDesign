@@ -59,7 +59,11 @@ try {
   const guide = await page.locator('article.reading').innerText()
   const installed = guide.match(/npm install --save-exact @crackrammer\/prism-design-react@(\S+)/)?.[1]
   assert.ok(installed && installed !== '0.0.0-stage')
-  if (installed !== version) assert.match(guide, /尚未发布/)
+  if (installed !== version) {
+    assert.match(guide, /npm 尚未发布全部/)
+    const release = 'https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v' + version
+    assert.equal(await page.locator('article.reading a').first().getAttribute('href'), release)
+  }
   console.log('Docs', version, 'npm install', installed)
   await page.goto(base + 'prism-design/#components/Typography')
   await page.getByRole('heading', { level: 1, name: 'Typography', exact: true }).waitFor()
