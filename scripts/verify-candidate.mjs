@@ -155,6 +155,13 @@ export async function checkConsumer(cwd, profile, url, version, browser, names) 
     "if(location.search==='?integration')void import('./integration');else void import('./smoke')",
   )
   write('smoke.tsx', main)
+  const entries = JSON.parse(readFileSync('release-groups.json'))
+    .extensions.map((id) => '@crackrammer/prism-design-' + id)
+    .filter((name) => names.includes(name))
+  if (entries.includes('@crackrammer/prism-design-media'))
+    for (const sub of ['audio', 'video', 'controls'])
+      entries.push('@crackrammer/prism-design-media/' + sub)
+  write('extensions.tsx', entries.map((id, i) => `export * as api${i} from '${id}'`).join('\n'))
   write('integration.tsx', readFileSync('apps/docs/src/integration.tsx', 'utf8'))
   write(
     'tsconfig.json',

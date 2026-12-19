@@ -1,6 +1,12 @@
-import './integration'
+import { root } from './integration'
+import { createElement } from 'react'
+import { PrismProvider } from '@crackrammer/prism-design-react'
+import { GridLab } from './grid-lab'
 
 const hints: Record<string, string> = {
+  'grid-lab': '用方向键切换，Home 和 End 跳转首尾。点数量编辑，Enter 保存，Esc 取消。可折叠分组。',
+  'short-list': '按 ↑ 展开，End 定位末项，保持展开切换横竖屏。',
+  compound: '点击 Filter 展开，Clear 保持展开，Esc 回到 Filter。',
   reader: '点击 Edit，再点击 Book 0，按一次 Esc 应只收起列表。窗口窄于 640 px 时列表贴底显示。',
   ray: '点击 Book 2, Book 6 后搜索、全选再取消。Book 2、Book 6和不在当前页的值应保留。拖动窗口跨过 768 px 查看切换。',
   link: '点击右下角 Profile。菜单应向上展开，选项可点击。',
@@ -23,4 +29,6 @@ const output = document.querySelector('output')!
 window.addEventListener('prism-example', () => {
   output.value = JSON.stringify(window.events)
 })
-window.show(chooser.value)
+if (chooser.value === 'grid-lab') {
+  root.render(createElement(PrismProvider, { mode: 'light', children: createElement(GridLab) }))
+} else window.show(chooser.value)

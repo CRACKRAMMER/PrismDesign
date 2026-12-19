@@ -78,9 +78,30 @@ export function Studio({
   const download = !error && draft === undefined
   return (
     <>
+      <nav className="studioJump" aria-label="工坊快捷导航">
+        {Object.entries({
+          'studio-vars': '变量',
+          'studio-fields': '组件',
+          'studio-preview': '预览',
+          'studio-json': '配置',
+        }).map(([key, label]) => (
+          <button
+            key={key}
+            onClick={() => {
+              const target = document.getElementById(key)
+              target?.focus({ preventScroll: true })
+              target?.scrollIntoView({ block: 'start' })
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
       <div className="workshop">
         <div className="editor">
-          <h3>全局变量</h3>
+          <h3 id="studio-vars" tabIndex={-1}>
+            全局变量
+          </h3>
           <div className="editFields">
             <label>
               品牌色 · {dark ? '深色' : '浅色'}
@@ -129,7 +150,9 @@ export function Studio({
             colors={config.colors}
             save={(colors) => change({ ...config, colors })}
           />
-          <h3>组件默认外观</h3>
+          <h3 id="studio-fields" tabIndex={-1}>
+            组件默认外观
+          </h3>
           <select
             aria-label="配置组件"
             value={component}
@@ -237,7 +260,7 @@ export function Studio({
           ))}
         </div>
         <section className="liveStyle">
-          <h3>
+          <h3 id="studio-preview" tabIndex={-1}>
             实时预览 · {component} {chinese(component)}
           </h3>
           <div className="componentPreview" data-preview={component}>
@@ -258,7 +281,9 @@ export function Studio({
             <P.Button preset="danger">删除</P.Button>
             <P.Button icon={<Download size={16} />}>导出</P.Button>
           </P.Flex>
-          <h3>项目配置</h3>
+          <h3 id="studio-json" tabIndex={-1}>
+            项目配置
+          </h3>
           <p>
             编辑或导入新版 prism.json。将文件放在项目根目录，运行 <code>prism-design sync</code>{' '}
             同步类型。

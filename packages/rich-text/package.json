@@ -1,0 +1,37 @@
+{
+  "name": "@crackrammer/prism-design-rich-text",
+  "version": "1.1.0",
+  "license": "MIT",
+  "homepage": "https://projects.crackrammer.com/prism-design/",
+  "publishConfig": {
+    "access": "public",
+    "tag": "latest"
+  },
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CRACKRAMMER/PrismDesign.git",
+    "directory": "packages/rich-text"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.15.3",
+    "@tiptap/starter-kit": "^3.15.3",
+    "@tiptap/pm": "^3.15.3"
+  }
+}

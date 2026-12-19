@@ -1,12 +1,14 @@
 # Prism Design
 
-React 19 + TypeScript 组件库、可替换的应用服务与跨平台模板。**1.0.0** 提供 [63 个组件](docs/COMPONENT_REVIEW.md) 和 125 个独立示例。参阅[外观配置](docs/APPEARANCE.md)、[八项组件增强](docs/COMPONENT_ENHANCEMENTS.md)和[升级指南](releases/1.0.0.md)。
+React 19 + TypeScript 组件库、可替换的应用服务与跨平台模板。**1.1.0** 提供 [63 个核心组件](docs/COMPONENT_REVIEW.md) 和 127 个独立示例。参阅[外观配置](docs/APPEARANCE.md)、[八项组件增强](docs/COMPONENT_ENHANCEMENTS.md)和[升级指南](releases/1.1.0.md)。
 
 [项目目录](https://projects.crackrammer.com/) · [Prism Design 官网](https://projects.crackrammer.com/prism-design/) · [独立部署与回滚](WEBSITE.md)
 
 [npm React 包](https://www.npmjs.com/package/@crackrammer/prism-design-react) · [GitHub Releases](https://github.com/CRACKRAMMER/PrismDesign/releases)
 
-[1.0.0 正式版](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v1.0.0) 包含版本说明、24 个包的归档及校验清单。
+[1.1.0 版本说明](releases/1.1.0.md) · [复审与验收范围](docs/RELEASE-REVIEW-1.1.0.md) · [1.0.0 正式版](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v1.0.0)
+
+**9 个可选包**共提供 11 个组件，涵盖[文件与工具](docs/EXTENSIONS-1.1.0.md)和[音视频](docs/MEDIA-1.1.0.md)。打开官网的 `#extensions/media` 可试用独立音频、视频节点。使用核心组件时无需安装扩展。
 
 ## 快速查看
 
@@ -38,7 +40,7 @@ pnpm dev
 | [packages/cli](packages/cli/src/cli.mjs) | 源码交付、基线记录、三方合并、备份与恢复 |
 | [templates](templates) | Minimal、Dashboard、Desktop、Workbench、Mobile |
 | [apps/docs](apps/docs/src) | 中文官网与组件演示。API 表来自 TypeScript 声明，原生 HTML 属性只列常用项 |
-| [release-groups.json](release-groups.json) | 构建时校验五组内部版本的一致性 |
+| [release-groups.json](release-groups.json) | 构建时校验六组内部版本的一致性 |
 
 ## 接入方式
 
@@ -84,12 +86,12 @@ export function Example() {
 
 ```sh
 pnpm run release:prepare
-(cd .artifacts/releases/1.0.0 && sha256sum -c SHA256SUMS)
+(cd .artifacts/releases/1.1.0 && sha256sum -c SHA256SUMS)
 ```
 
-该流程只生成本地文件。它构建并运行单元、浏览器、SSR、CLI 与模板测试，检查 24 个包的入口、版本、内部依赖及许可。随后在回环地址启动临时只读包源，分别用 npm 和 pnpm 从确切包名安装，删除安装目录后按锁文件离线重装，再检查 React 单例、严格类型、Vite 生产构建和浏览器中的局部配色与组件。按四个项目的 React、TypeScript 和 Vite 版本分别重跑接入场景，比对组件包及所有内部运行时依赖的锁文件摘要。临时包源仅提供本轮候选包，结束时自动关闭。
+该流程只生成本地文件。它构建并运行单元、浏览器、SSR、CLI 与模板测试，检查清单内包的入口、版本、内部依赖及许可。随后在回环地址启动临时只读包源，分别用 npm 和 pnpm 从确切包名安装，删除安装目录后按锁文件离线重装，再检查 React 单例、严格类型、Vite 生产构建和浏览器中的局部配色与组件。按四个项目的 React、TypeScript 和 Vite 版本分别重跑接入场景，比对组件包及所有内部运行时依赖的锁文件摘要。临时包源仅提供本轮候选包，结束时自动关闭。
 
-输出目录为 `.artifacts/releases/1.0.0/`。包含 24 个 tgz、总归档、SHA256SUMS、manifest.json、integration.tsx、许可与说明。再次运行会刷新同版本的本地候选目录。发布前仍需核对版权与命名空间授权，实际发包后另行验证 npm 公开安装、GitHub Release 归档和摘要。当前命令不含发布操作。
+输出目录为 `.artifacts/releases/1.1.0/`。包含候选包的 tgz、总归档、SHA256SUMS、manifest.json、integration.tsx、许可与说明。再次运行会刷新同版本的本地候选目录。发布前仍需核对版权与命名空间授权，实际发包后另行验证 npm 公开安装、GitHub Release 归档和摘要。当前命令不含发布操作。
 
 ## CLI 与打包
 
@@ -140,7 +142,7 @@ cargo check --locked --manifest-path templates/desktop/src-tauri/Cargo.toml
 - 补全各组件的高阶行为、插槽文档与异常状态。对弹层定位、表单联动、读屏、长文本、RTL、触控和输入法进行专项验证。
 - 记录目标浏览器及原生系统兼容下界、性能预算和可复核的视觉基线，实机验收窗口、托盘和更新流程。
 - 补齐各发布组之间的兼容矩阵与迁移工具。
-- 附录 B 的 21 个专业组件和用户自行安装插件继续保留为后续工作。详见[架构审阅稿](ARCHITECTURE.review.md)。
+- 附录 B 的 24 项按[1.1.0 工作计划](docs/ROADMAP-1.1.0.md)归类。音视频通过独立包提供，复杂停靠等 8 项留待后续评估。
 
 ## 核验公开包
 

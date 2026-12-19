@@ -5,6 +5,7 @@ import { InlineAction } from './inline-action'
 import { useMessages } from './locale'
 import { diffColumns } from './line-diff'
 import * as R from 'react'
+import { useControllable } from '@crackrammer/prism-design-headless'
 import { InternalButton as Button } from './button'
 import s from './ui.module.css'
 type Div = R.ComponentProps<'div'>
@@ -275,7 +276,8 @@ function Avatar({
   size = 36,
   ...p
 }: R.ComponentProps<'img'> & { size?: number } & Part) {
-  return src ? (
+  const [failed, fail] = R.useState<string>()
+  return src && src !== failed ? (
     <img
       {...skin}
       alt={alt}
@@ -283,16 +285,21 @@ function Avatar({
       width={size}
       height={size}
       {...p}
+      onError={(event) => {
+        fail(src)
+        p.onError?.(event)
+      }}
       style={{ objectFit: 'cover', ...skin?.style, ...p.style }}
     />
   ) : (
     <span
       {...skin}
-      className={s.tag}
-      aria-label={alt}
+      className={[s.tag, p.className].filter(Boolean).join(' ')}
+      role={alt ? 'img' : undefined}
+      aria-label={alt || undefined}
       style={{ height: size, minWidth: size, justifyContent: 'center', ...skin?.style, ...p.style }}
     >
-      {alt.slice(0, 2)}
+      {Array.from(alt).slice(0, 2).join('')}
     </span>
   )
 }
@@ -311,7 +318,10 @@ function Tag({
         <InlineAction
           icon="close"
           label={typeof children === 'string' ? t.remove + ' ' + children : t.remove}
-          onClick={onRemove}
+          onClick={(event) => {
+            event.stopPropagation()
+            onRemove()
+          }}
         />
       )}
     </span>
@@ -650,21 +660,65 @@ function Rating({
   skin,
   max = 5,
   onChange,
-  value = 0,
+  value,
 }: {
   max?: number
   value?: number
   onChange?: (v: number) => void
 } & Part) {
   const t = useMessages()
+  const count = Number.isFinite(max) ? Math.max(0, Math.floor(max)) : 5
+  const [rating, setRating] = useControllable(value, 0, onChange)
+  const score = Math.min(count, Math.max(0, Math.ceil(rating) || 0))
+  const dragged = R.useRef(false)
+  function choose(next: number) {
+    if (next !== score) setRating(next)
+  }
   return (
     <Flex wrap align="center" skin={skin}>
-      {Array.from({ length: max }, (_, i) => (
+      {Array.from({ length: count }, (_, i) => (
         <Button
           key={i}
           aria-label={i + 1 + ' ' + t.stars}
-          aria-pressed={value > i}
-          onClick={() => onChange?.(i + 1)}
+          aria-pressed={score > i}
+          tabIndex={i === Math.max(0, score - 1) ? 0 : -1}
+          style={{ touchAction: 'pan-y pinch-zoom' }}
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0) return
+            dragged.current = false
+            event.currentTarget.setPointerCapture(event.pointerId)
+          }}
+          onPointerUp={(event) => {
+            const button = event.currentTarget
+            if (!button.hasPointerCapture(event.pointerId)) return
+            const target = button.ownerDocument
+              .elementFromPoint(event.clientX, event.clientY)
+              ?.closest('button')
+            dragged.current = target !== button
+            if (!target || !dragged.current || target.parentElement !== button.parentElement) return
+            target.focus({ preventScroll: true })
+            choose(Array.from(button.parentElement!.children).indexOf(target) + 1)
+          }}
+          onClick={(event) => {
+            // Captured pointers deliver click to the pressed star after a drag.
+            if (!event.detail || !dragged.current) choose(i + 1)
+          }}
+          onKeyDown={(event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return
+            const button = event.currentTarget
+            const rtl = getComputedStyle(button).direction === 'rtl'
+            let next = i + 1
+            if (event.key === 'Home') next = 1
+            else if (event.key === 'End') next = count
+            else if (event.key === 'ArrowUp' || event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) next++
+            else if (event.key === 'ArrowDown' || event.key === (rtl ? 'ArrowRight' : 'ArrowLeft'))
+              next--
+            else return
+            event.preventDefault()
+            if (next < 1 || next > count) return
+            button.parentElement?.querySelectorAll('button')[next - 1]?.focus()
+            choose(next)
+          }}
         >
           ★
         </Button>

@@ -7,6 +7,15 @@
     "@crackrammer/prism-design-headless": "workspace:*",
     "@crackrammer/prism-design-framework": "workspace:*",
     "@crackrammer/prism-design-tokens": "workspace:*",
-    "@crackrammer/prism-design-shortcuts": "workspace:*"
+    "@crackrammer/prism-design-shortcuts": "workspace:*",
+    "@crackrammer/prism-design-terminal": "workspace:*",
+    "@crackrammer/prism-design-code-editor": "workspace:*",
+    "@crackrammer/prism-design-grid": "workspace:*",
+    "@crackrammer/prism-design-pdf-viewer": "workspace:*",
+    "@crackrammer/prism-design-image-editor": "workspace:*",
+    "@crackrammer/prism-design-spreadsheet": "workspace:*",
+    "@crackrammer/prism-design-markdown": "workspace:*",
+    "@crackrammer/prism-design-rich-text": "workspace:*",
+    "@crackrammer/prism-design-media": "workspace:*"
   }
 }

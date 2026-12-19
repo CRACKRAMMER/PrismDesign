@@ -1,5 +1,5 @@
 import labels from './labels.json'
-const keywords: Record<string, string> = {
+export const keywords: Record<string, string> = {
   Input: '数字输入框 搜索框 验证码 设置搜索 密码 输入框组 标签输入',
   Combobox: '自动补全 自动完成',
   AppShell: '设置布局',

@@ -1,3 +1,4 @@
+import { verifyExtensions } from './extension-consumer.mjs'
 import { visual } from './visual.mjs'
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
@@ -55,6 +56,7 @@ try {
     'vite@7.3.1',
     '@types/qrcode@1.5.6',
   )
+  await verifyExtensions(root)
   const cli = join(root, 'node_modules/.bin/prism-design')
   if (process.argv.includes('--visual')) await visual(root, cli)
   for (const name of ['minimal', 'desktop', 'dashboard', 'mobile', 'workbench']) {

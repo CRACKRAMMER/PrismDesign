@@ -618,16 +618,14 @@ function PanelInput({
         }}
       />
       <InlineAction
-        icon={kind === 'time' ? 'time' : 'date'}
+        icon={kind === 'time' ? 'time' : kind === 'color' ? 'color' : 'date'}
         label={label}
         aria-expanded={open}
         disabled={disabled}
         style={
-          kind === 'color'
+          kind === 'color' && validColor(swatch, alpha, gradient)
             ? {
-                background: validColor(swatch, alpha, gradient)
-                  ? swatch
-                  : 'conic-gradient(#ef5873,#e5b432,#45bb85,#36a7df,#7851e7,#ef5873)',
+                background: swatch,
                 color: 'transparent',
                 border: '1px solid var(--pd-border)',
                 height: 22,

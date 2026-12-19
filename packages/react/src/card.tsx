@@ -15,7 +15,15 @@ export function Card(p: CardProps) {
   return (
     <InternalCard {...rest} {...attrs} data-slot="card">
       {onDismiss && (
-        <InlineAction label={t.close} icon="close" style={{ float: 'inline-end' }} onClick={onDismiss} />
+        <InlineAction
+          label={t.close}
+          icon="close"
+          style={{ float: 'inline-end' }}
+          onClick={(event) => {
+            event.stopPropagation()
+            onDismiss()
+          }}
+        />
       )}
       {children}
     </InternalCard>

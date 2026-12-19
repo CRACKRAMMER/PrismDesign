@@ -1,0 +1,17 @@
+@import '@xterm/xterm/css/xterm.css';
+[data-pd-component='Terminal'] {
+  box-sizing: border-box;
+  position: relative;
+  min-width: 0;
+  height: 320px;
+  overflow: hidden;
+  background: #101622;
+  border-radius: var(--pd-radius, 8px);
+}
+[data-pd-component='Terminal']:focus-within {
+  outline: 2px solid var(--pd-accent, #7785ff);
+  outline-offset: 2px;
+}
+[data-pd-component='Terminal'] .xterm-viewport {
+  overscroll-behavior: contain;
+}

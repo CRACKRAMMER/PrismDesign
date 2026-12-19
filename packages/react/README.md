@@ -64,7 +64,7 @@ export function Nodes() {
 
 ## 弹层与返回
 
-已有菜单可单独使用 `FloatingPanel`。将触发元素的 ref 传给 `anchor`，用 `open` 控制显示并在 `onDismiss` 中更新状态。`focusOnOpen` 可优先聚焦带有 `data-pd-autofocus` 的部件。容器优先使用有效的 `container`，模态内拒绝越出弹窗，默认沿用附近的主题。支持 `top`、`bottom`、`sheet`。为避免裁剪，目标浏览器需支持原生 Popover API。
+已有菜单可单独使用 `FloatingPanel`。复合触发器可将主按钮和清空按钮的共同容器传给 `anchor`，再用 `returnFocusRef` 指定关闭后回焦的主按钮。普通触发器将触发元素的 ref 传给 `anchor`，用 `open` 控制显示并在 `onDismiss` 中更新状态。`focusOnOpen` 可优先聚焦带有 `data-pd-autofocus` 的部件。容器优先使用有效的 `container`，模态内拒绝越出弹窗，默认沿用附近的主题。支持 `top`、`bottom`、`sheet`。为避免裁剪，目标浏览器需支持原生 Popover API。
 
 ```tsx
 import { useRef, useState } from 'react'

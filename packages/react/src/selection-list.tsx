@@ -23,12 +23,55 @@ import { InternalEmpty as Empty } from './basic'
 import { FloatingPanel, type FloatingOptions } from './floating'
 import s from './ui.module.css'
 
-// The portal mounts after the trigger and is initially hidden until showPopover().
-function revealOption(node: HTMLDivElement | null) {
-  if (!node) return
-  const win = node.ownerDocument.defaultView!
-  const frame = win.requestAnimationFrame(() => node.scrollIntoView({ block: 'nearest' }))
-  return () => win.cancelAnimationFrame(frame)
+// Only move the listbox. A page or modal around a portalled list must stay put.
+// Width changes can rewrap earlier rows without changing the active option.
+function useActiveVisibility(
+  box: HTMLDivElement | null,
+  index: number,
+  rowHeight: number | null,
+  search: string,
+  activeValue?: string,
+) {
+  useLayoutEffect(() => {
+    if (!box || index < 0) return
+    const win = box.ownerDocument.defaultView!
+    const option =
+      rowHeight == null ? box.querySelector<HTMLElement>('[role=option][data-active=true]') : null
+    if (!option && rowHeight == null) return
+    function bounds(el: HTMLDivElement) {
+      if (rowHeight !== null)
+        return [index * rowHeight - el.scrollTop, (index + 1) * rowHeight - el.scrollTop]
+      const origin = el.getBoundingClientRect().top + el.clientTop
+      const rect = option!.getBoundingClientRect()
+      return [rect.top - origin, rect.bottom - origin]
+    }
+    let follow = true,
+      lastPosition = box.scrollTop
+    const reveal = () => {
+      if (!follow || !box.clientHeight) return
+      const [top, bottom] = bounds(box)
+      if (top < -0.5) box.scrollTop += top
+      else if (bottom > box.clientHeight + 0.5) box.scrollTop += Math.min(top, bottom - box.clientHeight)
+      lastPosition = box.scrollTop
+    }
+    const remember = () => {
+      // A queued scroll event can arrive after a width change but before ResizeObserver.
+      if (box.scrollTop === lastPosition) return
+      lastPosition = box.scrollTop
+      const [top, bottom] = bounds(box)
+      follow = bottom > 0 && top < box.clientHeight
+    }
+    reveal()
+    // Initial observation also covers the portal becoming visible.
+    const observer = new win.ResizeObserver(reveal)
+    observer.observe(box)
+    for (const group of box.children) observer.observe(group)
+    box.addEventListener('scroll', remember, { passive: true })
+    return () => {
+      observer.disconnect()
+      box.removeEventListener('scroll', remember)
+    }
+  }, [box, index, rowHeight, search, activeValue])
 }
 
 export type SelectionListProps = Appearance<'Select'> &
@@ -83,7 +126,8 @@ function List({
   const { attrs, rest } = useAppearance('Select', props, internal)
   const t = useMessages()
   const model = useSelection(rest)
-  const [open, setOpen] = useControllable(controlled, defaultOpen, onOpenChange)
+  const [requestedOpen, setOpen] = useControllable(controlled, defaultOpen, onOpenChange)
+  const open = requestedOpen && !disabled
   const anchor = useRef<HTMLButtonElement>(null),
     id = useId(),
     panelId = id + '-panel'
@@ -114,15 +158,18 @@ function List({
     [options, model.active],
   )
   const activeId = activeIndex >= start && activeIndex < end ? id + '-' + activeIndex : undefined
+  useActiveVisibility(
+    open ? box : null,
+    activeIndex,
+    virtualized ? rowHeight : null,
+    model.search,
+    model.active?.value,
+  )
+  // A new listbox starts at zero even if the previous portal was scrolled.
+  // Read the post-reveal offset before paint, including on a virtualization change.
   useLayoutEffect(() => {
-    const el = box
-    if (!open || !virtualized || !el || activeIndex < 0) return
-    const y = activeIndex * rowHeight
-    if (y < el.scrollTop) el.scrollTop = y
-    else if (y + rowHeight > el.scrollTop + el.clientHeight)
-      el.scrollTop = y + rowHeight - el.clientHeight
-    scroll(el.scrollTop)
-  }, [box, open, virtualized, activeIndex, rowHeight, model.search])
+    scroll(virtualized && box ? box.scrollTop : 0)
+  }, [box, virtualized])
   function search(value: string) {
     model.activate(undefined)
     if (props.tags && props.multiple && tokenSeparators?.some(Boolean)) {
@@ -156,9 +203,9 @@ function List({
     return () => win.removeEventListener('resize', update)
   }, [open])
   useLayoutEffect(() => {
-    if (disabled && open) setOpen(false)
+    if (disabled && requestedOpen) setOpen(false)
     if (!open) model.activate(undefined)
-  }, [disabled, open, setOpen, model.activate])
+  }, [disabled, requestedOpen, open, setOpen, model.activate])
   function choose(item: ListChoice) {
     if (model.blocked(item)) return
     model.toggle(item.value)
@@ -197,7 +244,14 @@ function List({
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown' && !open) {
+          if (
+            !open &&
+            (e.key === 'ArrowDown' || e.key === 'ArrowUp') &&
+            !e.nativeEvent.isComposing &&
+            e.keyCode !== 229 &&
+            !e.metaKey &&
+            !e.ctrlKey
+          ) {
             e.preventDefault()
             setOpen(true)
           }
@@ -216,7 +270,7 @@ function List({
         className={s.listPanel}
         matchAnchorWidth
         data-simple={!searchable && !showClose ? '' : undefined}
-        open={open && !disabled}
+        open={open}
         anchor={anchor}
         container={container}
         gap={gap}
@@ -278,11 +332,11 @@ function List({
                     <div
                       key={item.value}
                       id={id + '-' + i++}
-                      ref={active && !virtualized ? revealOption : undefined}
                       style={
                         virtualized
                           ? {
                               height: rowHeight,
+                              minHeight: rowHeight,
                               overflow: 'hidden',
                               whiteSpace: 'nowrap',
                               textOverflow: 'ellipsis',

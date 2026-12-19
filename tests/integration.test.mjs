@@ -613,3 +613,87 @@ test('measured history keeps its anchor through reflow and recovers when the key
   assert.equal(await view.evaluate((el) => el.scrollTop), 0)
   assert.ok((await page.locator('[data-line]').count()) < 20)
 })
+
+test('compound trigger keeps clear internal and restores focus to the primary button', async (t) => {
+  const p = await fixture(t, 'compound')
+  const primary = button(p, 'Filter')
+  await primary.click()
+  await button(p, 'Clear').click()
+  await panel(p).waitFor()
+  await escape(p)
+  await p.waitForFunction(() => document.activeElement?.textContent === 'Filter')
+  await primary.click()
+  await button(p, 'Outside').click()
+  await panel(p).waitFor({ state: 'hidden' })
+  assert.deepEqual(await events(p), ['clear'])
+})
+for (const name of ['short-list', 'virtual-short'])
+  test(
+    name + ' keeps keyboard cursor visible after reflow without overriding manual scroll',
+    async (t) => {
+      const p = await fixture(t, name)
+      await p.setViewportSize({ width: 639, height: 360 })
+      const trigger = button(p, 'Status')
+      await trigger.press('ArrowUp')
+      const list = p.getByRole('listbox')
+      await list.waitFor()
+      await p.waitForFunction(() => document.activeElement?.getAttribute('role') === 'listbox')
+      const check = async (placement, active) =>
+        p.waitForFunction(
+          ([placement, active]) => {
+            const box = document.querySelector('[role=listbox]')
+            const row = document.getElementById(box.getAttribute('aria-activedescendant'))
+            if (
+              !row ||
+              row.textContent !== active ||
+              box.closest('[data-placement]').dataset.placement !== placement
+            )
+              return false
+            const b = box.getBoundingClientRect(),
+              r = row.getBoundingClientRect()
+            return r.top >= b.top - 1 && r.bottom <= b.bottom + 1
+          },
+          [placement, active],
+        )
+      await check('sheet', 'Item 2')
+      const last = name === 'short-list' ? '5' : '999'
+      await p.keyboard.press('End')
+      await check('sheet', 'Item ' + last)
+      await p.setViewportSize({ width: 640, height: 360 })
+      await check('bottom', 'Item ' + last)
+      assert.deepEqual(await events(p), [])
+      await list.evaluate((box) => (box.scrollTop = 0))
+      await p.waitForTimeout(90)
+      await p.setViewportSize({ width: 639, height: 360 })
+      await p.locator('[data-placement=sheet]').waitFor()
+      await p.waitForTimeout(90)
+      assert.equal(await list.evaluate((box) => box.scrollTop), 0)
+      await p.keyboard.press('Home')
+      await p.keyboard.press('End')
+      await check('sheet', 'Item ' + last)
+      await p.keyboard.press('Enter')
+      assert.deepEqual(await events(p), [[last]])
+    },
+  )
+
+test('a wrapped middle row stays visible on a short landscape viewport', async (t) => {
+  const p = await fixture(t, 'eight-items')
+  await p.setViewportSize({ width: 411, height: 360 })
+  await button(p, 'Status').click()
+  await p.locator('[data-placement=sheet]').waitFor()
+  await p.getByRole('listbox').press('End')
+  await p.keyboard.press('ArrowUp')
+  await p.keyboard.press('ArrowUp')
+  await p.setViewportSize({ width: 640, height: 360 })
+  await p.waitForFunction(() => {
+    const list = document.querySelector('[data-placement=bottom] [role=listbox]')
+    if (!list) return false
+    const row = document.getElementById(list.getAttribute('aria-activedescendant'))
+    if (row?.textContent !== 'Item 5') return false
+    const b = list.getBoundingClientRect(),
+      r = row.getBoundingClientRect()
+    return r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && document.activeElement === list
+  })
+  await p.keyboard.press('Enter')
+  assert.deepEqual(await events(p), [['5']])
+})

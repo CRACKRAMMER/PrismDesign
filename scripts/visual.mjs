@@ -216,6 +216,9 @@ async function capture(page, url, key, host) {
 }
 async function compare(engine, studio, app, report) {
   const browser = await engine.launch({
+    // Use one CPU raster path for off-screen dialog tiles in Chromium.
+    // GPU compositing can round identical antialiased corner pixels differently.
+    args: engine === chromium ? ['--disable-gpu-rasterization', '--disable-gpu-compositing'] : undefined,
     firefoxUserPrefs: engine === firefox ? { 'network.proxy.type': 0 } : undefined,
     executablePath: engine === webkit ? process.env.WEBKIT_PATH : undefined,
   })

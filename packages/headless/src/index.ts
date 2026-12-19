@@ -218,14 +218,16 @@ export function useSegmented<T extends string>({
   onChange,
 }: ChoiceProps<T>) {
   const available = options.filter((x) => !x.disabled)
-  const [selected, choose] = useControllable<T | undefined>(
+  const [requested, choose] = useControllable<T | undefined>(
     value,
     defaultValue ?? available[0]?.value,
     (v) => {
       if (v !== undefined) onChange?.(v)
     },
   )
-  const active = available.find((x) => x.value === selected) ?? available[0]
+  const active = available.find((x) => x.value === requested) ?? available[0]
+  // Async options can arrive after mount or remove the previous choice.
+  const selected = value === undefined ? active?.value : requested
   function props(item: Choice<T>) {
     return {
       type: 'button' as const,
@@ -233,9 +235,12 @@ export function useSegmented<T extends string>({
       disabled: item.disabled,
       'aria-checked': selected === item.value,
       tabIndex: item.value === active?.value ? 0 : -1,
-      onClick: () => choose(item.value),
+      onClick: () => {
+        if (!item.disabled && item.value !== selected) choose(item.value)
+      },
       onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => {
-        const i = available.indexOf(item),
+        if (e.altKey || e.ctrlKey || e.metaKey || e.nativeEvent.isComposing || e.keyCode === 229) return
+        const i = available.findIndex((option) => option.value === item.value),
           n = available.length,
           rtl = getComputedStyle(e.currentTarget).direction === 'rtl'
         const to = (
@@ -251,7 +256,7 @@ export function useSegmented<T extends string>({
         if (to === undefined || !n) return
         e.preventDefault()
         const j = (to + n) % n
-        choose(available[j].value)
+        if (available[j].value !== selected) choose(available[j].value)
         e.currentTarget.parentElement
           ?.querySelectorAll<HTMLButtonElement>(':scope > button[role="radio"]:enabled')
           [j]?.focus()

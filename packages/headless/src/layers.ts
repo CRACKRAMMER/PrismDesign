@@ -158,6 +158,8 @@ export function useLayer(options: {
   allowSameLayerClick?: boolean
   /** Call preventDefault() to consume Escape in a nested editor. */
   onEscapeKeyDown?: (event: KeyboardEvent) => void
+  /** Optional focus destination when the anchor is a compound trigger. */
+  returnFocusRef?: RefObject<HTMLElement | null>
   restoreFocus?: boolean
 }) {
   const { open, panel, anchor, modal } = options
@@ -191,8 +193,29 @@ export function useLayer(options: {
       const last = top(doc) === layer
       stack.layers.splice(stack.layers.indexOf(layer), 1)
       if (!stack.layers.length) stack.dispose()
-      if (last && restore && latest.current.restoreFocus !== false && trigger?.isConnected)
-        trigger.focus({ preventScroll: true })
+      const target = latest.current.returnFocusRef ? latest.current.returnFocusRef.current : trigger
+      if (
+        last &&
+        restore &&
+        latest.current.restoreFocus !== false &&
+        target?.isConnected &&
+        target.ownerDocument === doc
+      ) {
+        if (!latest.current.returnFocusRef) target.focus({ preventScroll: true })
+        else {
+          // React can restore the previously focused sibling during portal removal.
+          const previous = doc.activeElement,
+            parent = top(doc)
+          queueMicrotask(() => {
+            if (
+              target.isConnected &&
+              top(doc) === parent &&
+              (doc.activeElement === previous || doc.activeElement === doc.body)
+            )
+              target.focus({ preventScroll: true })
+          })
+        }
+      }
     }
   }, [open, panel, anchor, modal])
 }

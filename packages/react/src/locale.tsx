@@ -59,6 +59,9 @@ export const zhCN = {
   previous: '上一页',
   next: '下一页',
   carousel: '轮播',
+  pauseCarousel: '暂停轮播',
+  resumeCarousel: '继续轮播',
+  stepFailed: '失败',
   shortcut: '按下快捷键',
   copy: '复制',
   copied: '已复制',
@@ -70,8 +73,10 @@ export const zhCN = {
   more: '加载更多',
   notifications: '通知',
 }
-export type Messages = typeof zhCN
-export const enUS: Messages = {
+// Existing complete 1.0 message objects remain valid without the new keys.
+type AddedMessages = 'pauseCarousel' | 'resumeCarousel' | 'stepFailed'
+export type Messages = Omit<typeof zhCN, AddedMessages> & Partial<Pick<typeof zhCN, AddedMessages>>
+export const enUS: typeof zhCN = {
   filter: 'Filter',
   all: 'All',
   expand: 'Expand details',
@@ -129,6 +134,9 @@ export const enUS: Messages = {
   previous: 'Previous',
   next: 'Next',
   carousel: 'Carousel',
+  pauseCarousel: 'Pause carousel',
+  resumeCarousel: 'Resume carousel',
+  stepFailed: 'Failed',
   shortcut: 'Press shortcut',
   copy: 'Copy',
   copied: 'Copied',

@@ -1,0 +1,23 @@
+@import '@crackrammer/prism-design-grid/styles.css';
+[data-pd-component='Spreadsheet'] {
+  & [role='grid'] {
+    border: 0;
+    border-radius: 0;
+  }
+  & [data-position] {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    color: var(--pd-muted, #62677b);
+  }
+  & [role='gridcell'] small {
+    display: inline-block;
+    color: var(--pd-muted, #62677b);
+    min-width: 30px;
+    margin-right: 6px;
+  }
+  & [role='alert'] {
+    color: var(--pd-danger, #b43241);
+  }
+}

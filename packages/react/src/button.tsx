@@ -21,7 +21,16 @@ function Control({
   ...props
 }: ButtonProps & Part & { internal: boolean }) {
   const { attrs, rest } = useAppearance('Button', props, internal)
-  const mark = loading ? <span data-slot="spinner" aria-hidden="true" className={css.spinner} /> : icon
+  const spinner = <span data-slot="spinner" aria-hidden="true" className={css.spinner} />
+  const mark =
+    loading && icon ? (
+      <span data-slot="busy-icon">
+        <span aria-hidden="true">{icon}</span>
+        {spinner}
+      </span>
+    ) : (
+      icon
+    )
   const end = (skin ?? attrs)['data-icon-placement'] === 'end'
   return (
     <button
@@ -35,7 +44,14 @@ function Control({
       aria-busy={loading || undefined}
     >
       {!end && mark}
-      {children}
+      {loading && !icon ? (
+        <span data-slot="busy-label">
+          <span>{children}</span>
+          {spinner}
+        </span>
+      ) : (
+        children
+      )}
       {end && mark}
     </button>
   )

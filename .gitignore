@@ -8,6 +8,7 @@ test-results/
 target/
 templates/desktop/src-tauri/gen/
 apps/docs/src/api.json
+apps/docs/src/extension-api.json
 .prism/previous.json
 .prism/pending.json
 .prism/writing

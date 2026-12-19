@@ -1,0 +1,78 @@
+:is([data-pd-component='DataGrid'], [data-pd-component='TreeGrid']) {
+  overflow: auto;
+  position: relative;
+  max-width: 100%;
+  overscroll-behavior: contain;
+  border: 1px solid var(--pd-border, #d6dce8);
+  border-radius: var(--pd-radius, 10px);
+  color: var(--pd-text, #1d2640);
+  background: var(--pd-surface, white);
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+}
+:is([data-pd-component='DataGrid'], [data-pd-component='TreeGrid']) {
+  & [role='row'] {
+    display: grid;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--pd-border, #e4e8ef);
+  }
+  & > [role='row'] {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--pd-canvas, #f4f6fb);
+    font-weight: 600;
+  }
+  & [role='rowgroup'] [role='row'] {
+    position: absolute;
+    width: 100%;
+  }
+  & [role='row']:hover {
+    background-color: var(--pd-canvas, #f4f6fb);
+  }
+  & :is([role='gridcell'], [role='columnheader']) {
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    min-width: 0;
+    gap: 4px;
+    border-inline-end: 1px solid var(--pd-border, #e4e8ef);
+  }
+  & [role='gridcell'] span {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  & [aria-readonly='false'],
+  & [aria-expanded] [data-col='0'] {
+    cursor: pointer;
+  }
+  & [aria-selected='true'],
+  & [role='gridcell']:focus {
+    background: color-mix(in srgb, var(--pd-accent, #554ad5) 12%, transparent);
+  }
+  & [role='gridcell']:focus {
+    outline: 2px solid var(--pd-accent, #554ad5);
+    outline-offset: -2px;
+  }
+  & textarea {
+    resize: none;
+    height: 100%;
+  }
+  & :is(input, textarea) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    padding: 4px;
+    border: 1px solid var(--pd-border, #d6dce8);
+  }
+  & [role='alert'] {
+    color: #cc4253;
+    font-size: 12px;
+    max-width: 50%;
+    flex-shrink: 0;
+  }
+}

@@ -1,5 +1,5 @@
 // 服务评价
-// 点击星标更新分数，使用 max 设置上限。
+// 点击或拖到星标后松开，方向键逐星调整，Home 和 End 直达两端。
 import { useState } from 'react'
 import * as P from '@crackrammer/prism-design-react'
 import '@crackrammer/prism-design-react/styles.css'

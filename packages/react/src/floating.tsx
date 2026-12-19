@@ -188,6 +188,7 @@ type Props = FloatingOptions &
     matchAnchorWidth?: boolean
     focusOnOpen?: boolean
     restoreFocus?: boolean
+    returnFocusRef?: Anchor
   }
 export function FloatingPanel({ open, anchor, container, ...props }: Props) {
   const host = usePortalContainer(anchor, open, container)
@@ -228,12 +229,22 @@ function MountedPanel({
   maxHeight,
   matchAnchorWidth,
   restoreFocus,
+  returnFocusRef,
   className,
   children,
   ...rest
 }: Props) {
   const panel = useRef<HTMLDivElement>(null)
-  useLayer({ anchor, panel, open, onDismiss, allowSameLayerClick, onEscapeKeyDown, restoreFocus })
+  useLayer({
+    anchor,
+    panel,
+    open,
+    onDismiss,
+    allowSameLayerClick,
+    onEscapeKeyDown,
+    restoreFocus,
+    returnFocusRef,
+  })
   useLayoutEffect(() => {
     const p = panel.current!,
       a = anchor.current!

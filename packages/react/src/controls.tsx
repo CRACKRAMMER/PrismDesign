@@ -8,8 +8,9 @@ import { useAppearance, type Appearance } from './appearance'
 import { SelectionList, InternalList } from './selection-list'
 import { FloatingPanel, type FloatingOptions } from './floating'
 import { useMessages } from './locale'
+import { useTheme } from './theme'
 import * as R from 'react'
-import { useControllable, useDismiss, type Choice } from '@crackrammer/prism-design-headless'
+import { useControllable, useDismiss, useLayer, type Choice } from '@crackrammer/prism-design-headless'
 import { InternalInput as Input } from './input'
 import { InternalButton as Button } from './button'
 import { InternalFlex as Flex, InternalEmpty as Empty } from './basic'
@@ -53,6 +54,11 @@ function Mentions({
 } & Part) {
   const [text, set] = useControllable(value, defaultValue, onChange)
   const [caret, move] = R.useState<number | null>(null)
+  const [composing, compose] = R.useState(false)
+  const [active, activate] = R.useState(-1)
+  const list = R.useRef<HTMLDivElement>(null)
+  const id = R.useId()
+  const t = useMessages()
   const input = R.useRef<HTMLInputElement>(null)
   const pending = R.useRef<{ text: string; caret: number } | null>(null)
   R.useLayoutEffect(() => {
@@ -64,12 +70,34 @@ function Mentions({
   })
   const pos = Math.min(caret ?? text.length, text.length)
   const match = text.slice(0, pos).match(/@([^\s@]*)$/)
+  const choices =
+    match && !composing
+      ? users.filter((x) => x.toLocaleLowerCase().startsWith(match[1].toLocaleLowerCase()))
+      : []
+  const index = Math.min(active, choices.length - 1)
+  const open = index >= 0
+  useLayer({
+    open,
+    panel: list,
+    anchor: input,
+    restoreFocus: false,
+    allowSameLayerClick: true,
+    onDismiss: () => activate(-1),
+  })
+  R.useLayoutEffect(() => {
+    list.current?.children[index]?.scrollIntoView({ block: 'nearest' })
+  }, [index])
+  function locate(field: HTMLInputElement) {
+    move(field.selectionStart)
+    activate(field.selectionStart === field.selectionEnd ? 0 : -1)
+  }
   function choose(user: string) {
     if (!match) return
     const tail = text.slice(pos).replace(/^[^\s@,，。!?！？:：;；]*/, '')
     const prefix = text.slice(0, pos - match[0].length) + '@' + user + ' '
     const next = prefix + tail.replace(/^ /, '')
     pending.current = { text: next, caret: prefix.length }
+    activate(-1)
     move(prefix.length)
     set(next)
   }
@@ -79,21 +107,55 @@ function Mentions({
         {...skin}
         ref={input}
         value={text}
-        placeholder={useMessages().mention}
-        onSelect={(e) => move(e.currentTarget.selectionStart)}
+        placeholder={t.mention}
+        role="combobox"
+        aria-label={t.mention}
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        aria-activedescendant={open ? id + '-' + index : undefined}
+        onBlur={() => activate(-1)}
+        onFocus={(e) => locate(e.currentTarget)}
+        onSelect={(e) => locate(e.currentTarget)}
+        onCompositionStart={() => compose(true)}
+        onCompositionEnd={(e) => {
+          compose(false)
+          locate(e.currentTarget)
+        }}
+        onKeyDown={(e) => {
+          if (composing || e.nativeEvent.isComposing || e.keyCode === 229 || !choices.length) return
+          if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return
+          if (open && e.key === 'Enter') {
+            e.preventDefault()
+            if (!e.repeat) choose(choices[index])
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault()
+            const next = e.key === 'ArrowDown' ? index + 1 : Math.max(index, 0) - 1
+            activate((next + choices.length) % choices.length)
+          }
+        }}
         onChange={(e) => {
-          move(e.currentTarget.selectionStart)
+          locate(e.currentTarget)
           set(e.currentTarget.value)
         }}
       />
-      {match &&
-        users
-          .filter((x) => x.toLocaleLowerCase().startsWith(match[1].toLocaleLowerCase()))
-          .map((x) => (
-            <Button key={x} onClick={() => choose(x)}>
+      {open && (
+        <div ref={list} id={id} className={s.options} role="listbox" aria-label={t.mention}>
+          {choices.map((x, i) => (
+            <div
+              key={i}
+              role="option"
+              id={id + '-' + i}
+              aria-selected={index === i}
+              data-active={index === i}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => choose(x)}
+            >
               {x}
-            </Button>
+            </div>
           ))}
+        </div>
+      )}
     </Flex>
   )
 }
@@ -414,30 +476,51 @@ function Pagination({
   onChange: (p: number) => void
 } & Part) {
   const t = useMessages()
+  const pages = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0
+  const current = Math.min(pages, Math.max(1, Number.isFinite(page) ? Math.floor(page) : 1))
   return (
     <Flex wrap align="center" skin={skin}>
-      <Button disabled={page <= 1} onClick={() => onChange(page - 1)}>
+      <Button disabled={current <= 1} onClick={() => onChange(current - 1)}>
         {t.previous}
       </Button>
-      {page} / {total}
-      <Button disabled={page >= total} onClick={() => onChange(page + 1)}>
+      {current} / {pages}
+      <Button disabled={current >= pages} onClick={() => onChange(current + 1)}>
         {t.next}
       </Button>
     </Flex>
   )
 }
-function Steps({ skin, items, current }: { items: Child[]; current: number } & Part) {
+function Steps({
+  skin,
+  items,
+  current,
+  status = 'process',
+}: {
+  items: Child[]
+  current: number
+  status?: 'process' | 'finish' | 'wait' | 'error'
+} & Part) {
+  const t = useMessages()
   return (
     <ol {...skin} className={s.group}>
-      {items.map((x, i) => (
-        <li
-          key={i}
-          aria-current={i === current ? 'step' : undefined}
-          style={{ listStyle: 'none', opacity: i > current ? 0.6 : 1 }}
-        >
-          {i < current ? '✓' : i + 1} {x}
-        </li>
-      ))}
+      {items.map((x, i) => {
+        const state = i < current ? 'finish' : i > current ? 'wait' : status
+        return (
+          <li
+            key={i}
+            aria-current={i === current ? 'step' : undefined}
+            data-status={state}
+            style={{
+              listStyle: 'none',
+              color: state === 'error' ? 'light-dark(#b92343, #ff91a7)' : undefined,
+              fontWeight: i === current ? 600 : undefined,
+            }}
+          >
+            {state === 'finish' ? '✓' : i + 1} {x}
+            {state === 'error' && ' · ' + t.stepFailed}
+          </li>
+        )
+      })}
     </ol>
   )
 }
@@ -591,6 +674,7 @@ function SpeedDial({ skin, trigger, items, onChange }: Items & { trigger: Child 
             key={x.value}
             disabled={x.disabled}
             onClick={() => {
+              ref.current?.querySelector('button')?.focus({ preventScroll: true })
               onChange?.(x.value)
               set(false)
             }}
@@ -742,14 +826,59 @@ function Upload({
     </Flex>
   )
 }
-function Carousel({ skin, items }: { items: Child[] } & Part) {
+function Carousel({
+  skin,
+  items,
+  autoPlay = false,
+  interval = 5000,
+}: { items: Child[]; autoPlay?: boolean; interval?: number } & Part) {
   const [i, set] = R.useState(0)
+  const [paused, pause] = R.useState(false)
+  const [hover, setHover] = R.useState(false)
+  const [reduced, setReduced] = R.useState(false)
+  const root = R.useRef<HTMLElement>(null)
+  const { motion } = useTheme()
   const t = useMessages()
+  const enabled = autoPlay && items.length > 1 && motion !== 'reduced'
+  R.useEffect(() => {
+    if (!enabled || motion !== 'system') return
+    const mq = root.current!.ownerDocument.defaultView!.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReduced(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [enabled, motion])
+  const automatic = enabled && !(motion === 'system' && reduced)
+  const running = automatic && !paused && !hover
+  R.useEffect(() => {
+    if (!running) return
+    const doc = root.current!.ownerDocument
+    const win = doc.defaultView!
+    const delay = Number.isFinite(interval) && interval > 0 ? interval : 5000
+    const timer = win.setInterval(() => {
+      if (!doc.hidden) set((n) => (Math.min(n, items.length - 1) + 1) % items.length)
+    }, delay)
+    return () => win.clearInterval(timer)
+  }, [running, interval, items.length])
   if (!items.length) return <Empty skin={skin} />
   const current = Math.min(i, items.length - 1)
   return (
-    <section {...skin} aria-roledescription={t.carousel}>
-      {items[current]}
+    <section
+      {...skin}
+      ref={root}
+      aria-roledescription={t.carousel}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onFocus={(e) => {
+        if (automatic && !e.target.hasAttribute('data-carousel-toggle')) pause(true)
+      }}
+    >
+      {automatic && (
+        <Button data-carousel-toggle="" onClick={() => pause(!paused)}>
+          {paused ? t.resumeCarousel : t.pauseCarousel}
+        </Button>
+      )}
+      <div aria-live={running ? 'off' : 'polite'}>{items[current]}</div>
       <Pagination page={current + 1} total={items.length} onChange={(p) => set(p - 1)} />
     </section>
   )
@@ -919,7 +1048,10 @@ export function Table<T>(
                       )
                     }
                   >
-                    {c.title} ↕
+                    {c.title}{' '}
+                    <span data-slot="sort-direction" aria-hidden="true">
+                      {sort?.key !== c.key ? '↕' : sort.direction === 'asc' ? '↑' : '↓'}
+                    </span>
                   </button>
                 ) : (
                   c.title

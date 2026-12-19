@@ -41,3 +41,5 @@
 - InfiniteScroll 管理追加加载和失败重试，VirtualList 管理渲染范围与滚动锚点，两者可以组合。日志查看见[组合示例](../apps/docs/src/examples/VirtualList/02-logs.tsx)。
 
 原 24 项专业待办中已纳入 Splitter、VirtualList、CommandPalette。剩余 21 项见[架构附录 B](../ARCHITECTURE.review.md)。复杂停靠布局继续单列。
+
+[1.1.0 工作计划](ROADMAP-1.1.0.md)逐项列出核心组件验收目标、专业组件分工和[PrismRover 参考方案](PRISMROVER-REFERENCE.md)。五个文件组件优先，音频与视频共用一个可选媒体包，专业扩展尚未发布。

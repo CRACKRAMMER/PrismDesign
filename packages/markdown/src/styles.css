@@ -1,0 +1,38 @@
+[data-pd-component='Markdown'] {
+  & [data-view] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  & [data-view='split'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  & textarea {
+    resize: none;
+    height: 100%;
+    border-inline-end: 1px solid var(--ext-line);
+  }
+  & img {
+    max-width: 100%;
+  }
+  & table {
+    border-collapse: collapse;
+  }
+  & :is(td, th) {
+    padding: 6px 12px;
+    border: 1px solid var(--ext-line);
+  }
+  & th {
+    background: var(--ext-bg);
+  }
+  & [data-slot='image-placeholder'] {
+    background: var(--ext-bg);
+    padding: 3px 6px;
+  }
+  @container (max-width:540px) {
+    & [data-view='split'] {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+  }
+}

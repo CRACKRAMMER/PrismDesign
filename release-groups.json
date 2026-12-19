@@ -37,5 +37,16 @@
     "desktop",
     "workbench",
     "mobile"
+  ],
+  "extensions": [
+    "terminal",
+    "code-editor",
+    "grid",
+    "pdf-viewer",
+    "image-editor",
+    "spreadsheet",
+    "markdown",
+    "rich-text",
+    "media"
   ]
 }

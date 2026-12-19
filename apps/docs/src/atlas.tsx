@@ -26,7 +26,8 @@ export function Atlas({ config }: { config: P.PrismConfig }) {
  [data-atlas]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));padding:10px;gap:10px}
  [data-case]{background:var(--pd-surface);padding:12px;min-width:0;border-radius:8px}
  [data-case]>strong{display:block;margin-bottom:8px;font:600 12px/18px system-ui;color:var(--pd-muted)}
- iframe{display:block;width:100%;border:none;height:320px}
+ /* Keep centered dialogs in an even, whole-pixel frame on fractional grid tracks. */
+ iframe{display:block;width:100%;width:round(down,100%,2px);border:none;height:320px}
  *,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}
  `}</style>
       {part ? (

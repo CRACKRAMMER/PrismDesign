@@ -1,0 +1,37 @@
+[data-pd-component='ImageEditor'] {
+  & [data-slot='stage'] {
+    overflow: auto;
+    max-height: 60vh;
+    padding: 12px;
+    background: repeating-conic-gradient(#9095b025 0 25%, transparent 0 50%) 0 0/20px 20px;
+  }
+  & :is(canvas, img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  & [data-slot='crop'] {
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    cursor: crosshair;
+    user-select: none;
+  }
+  & [data-slot='crop'] div {
+    position: absolute;
+    border: 2px dashed white;
+    outline: 1px solid #151520;
+    box-sizing: border-box;
+    box-shadow: 0 0 0 99999px #10102588;
+    pointer-events: none;
+  }
+  & input[type='number'] {
+    width: 82px;
+    margin-inline-start: 5px;
+  }
+  & input[type='range'] {
+    vertical-align: middle;
+    padding: 0;
+    appearance: auto;
+  }
+}

@@ -1,0 +1,11 @@
+[data-pd-component='RichTextEditor'] [data-body] {
+  padding: 0;
+}
+[data-pd-component='RichTextEditor'] .tiptap {
+  padding: 14px 18px;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+[data-pd-component='RichTextEditor'] [data-body] a {
+  pointer-events: none;
+}

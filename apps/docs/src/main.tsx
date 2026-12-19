@@ -1,10 +1,18 @@
+import { catalog } from './extension-catalog'
 import { ColorField } from './color-fields'
 import { version } from '../../../packages/react/package.json'
 import { createRoot } from 'react-dom/client'
-import { useState, useEffect, useLayoutEffect } from 'react'
+import { lazy, Suspense, useState, useEffect, useLayoutEffect } from 'react'
 import * as P from '@crackrammer/prism-design-react'
 import {
   ArrowRight,
+  Github,
+  Palette,
+  UserPlus,
+  Bell,
+  CalendarDays,
+  ChevronDown,
+  Terminal,
   Check,
   ArrowUpRight,
   Search,
@@ -20,7 +28,7 @@ import groups from '../../../packages/react/registry.json'
 import api from './api.json'
 
 import { ClipboardAction, Gallery, examplesFor } from './gallery'
-import { chinese, matches, intro, descriptions, defaults, pickerNames, faq } from './reference'
+import { chinese, keywords, matches, intro, descriptions, defaults, pickerNames, faq } from './reference'
 import { Demo } from './demo'
 import { presets, styles, titles, type StyleName } from './presets'
 import { Studio, mixed } from './studio'
@@ -33,11 +41,40 @@ import '@crackrammer/prism-design-react/styles.css'
 import './docs.css'
 
 const names = Object.values(groups).flat()
-const routes = { home: '概览', start: '指南', components: '组件', studio: '主题工坊', templates: '模板' }
+const Extensions = lazy(() => import('./extensions'))
+const routes = {
+  home: '概览',
+  start: '指南',
+  components: '组件',
+  extensions: '扩展',
+  studio: '主题工坊',
+  templates: '模板',
+}
 const templates = { Minimal, Dashboard, Desktop, Workbench, Mobile }
 // Update only after the public npm package is verified.
 const publishedVersion = '1.0.0'
+const packageSpec = `@crackrammer/prism-design-react@${publishedVersion}`
+const install = `npm install --save-exact ${packageSpec}`
 const upcoming = version !== publishedVersion
+const patterns = [
+  { value: 'VirtualList/logs', label: '日志查看', keywords: ['LogViewer', '日志搜索'] },
+  { value: 'Tree/manager', label: '文件管理', keywords: ['FileManager', '文件浏览'] },
+  { value: 'CodeBlock/editor', label: '代码预览与草稿', keywords: ['CodeEditor', '编辑器'] },
+]
+const extensionCommands = catalog.map(([id, name, title]) => ({
+  value: 'extensions/' + id,
+  label: name + ' ' + title,
+  keywords: ['扩展', id],
+}))
+const commands = Object.entries(groups).flatMap(([group, list]) =>
+  list.map((name) => ({
+    value: name,
+    label: name + ' ' + chinese(name),
+    keywords: [group, keywords[name] ?? ''],
+  })),
+)
+const repo = 'https://github.com/CRACKRAMMER/PrismDesign'
+const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
 const base = import.meta.env.BASE_URL
 const store = P.browserStore(base === '/' ? undefined : 'prism-design:' + base + ':preferences')
 function CopyCode({ text }: { text: string }) {
@@ -65,7 +102,10 @@ function Examples() {
   return (
     <div className="board">
       <P.Card className="example">
-        <h3>邀请成员</h3>
+        <h3>
+          <UserPlus size={18} />
+          邀请成员
+        </h3>
         <p>邀请团队成员加入你的工作空间。</p>
         <P.Form
           onSubmit={(e) => {
@@ -112,6 +152,7 @@ function Examples() {
       <P.Card className="example cal">
         <div className="line">
           <h3>
+            <CalendarDays size={18} />
             {month.slice(0, 4)} 年 {Number(month.slice(5))} 月
           </h3>
           <div>
@@ -126,7 +167,10 @@ function Examples() {
         <P.Calendar month={month} value={date} onChange={setDate} />
       </P.Card>
       <P.Card className="example settings">
-        <h3>通知偏好</h3>
+        <h3>
+          <Bell size={18} />
+          通知偏好
+        </h3>
         <p>选择接收通知的方式和频率。</p>
         <P.Segmented
           aria-label="接收频率"
@@ -423,8 +467,13 @@ function Playground({
 function Catalog({ name, section, config }: { config: P.PrismConfig; name: string; section: string }) {
   const [q, search] = useState('')
   const [menu, setMenu] = useState(false)
+  useEffect(() => {
+    setMenu(false)
+  }, [name, section])
   const item = names.includes(name) ? name : 'Button'
   const query = q.trim().toLowerCase()
+  const matchesPattern = (p: (typeof patterns)[number]) =>
+    ('组合示例 ' + p.label + ' ' + p.keywords.join(' ')).toLowerCase().includes(query)
   const category = Object.entries(groups).find(([, list]) => list.includes(item))?.[0]
   const sections = Object.entries(groups)
     .map(([group, list]) => ({
@@ -446,9 +495,26 @@ function Catalog({ name, section, config }: { config: P.PrismConfig; name: strin
   const base: Record<string, string> = P.baseline[item as P.ComponentName]
   const [current, updateCurrent] = useState('')
   useEffect(() => {
+    // Preserve a useful filter while browsing its matches. Deep links may leave that set.
+    search((previous) =>
+      matches(item, previous) || category?.includes(previous.trim()) ? previous : '',
+    )
+  }, [item, category])
+  useEffect(() => {
+    if (!menu) return
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenu(false)
+        document.querySelector<HTMLButtonElement>('.browse')?.focus()
+      }
+    }
+    document.addEventListener('keydown', dismiss)
+    return () => document.removeEventListener('keydown', dismiss)
+  }, [menu])
+  useEffect(() => {
     const targets = Array.from(document.querySelectorAll<HTMLElement>('.catalog article [id^="doc-"]'))
     const inspect = () => {
-      const within = targets.filter((el) => el.getBoundingClientRect().top <= 150)
+      const within = targets.filter((el) => el.getBoundingClientRect().top <= 165)
       const match = within.find(
         (el) => el.id === 'doc-' + section && el.getBoundingClientRect().top > 72,
       )
@@ -457,12 +523,21 @@ function Catalog({ name, section, config }: { config: P.PrismConfig; name: strin
         (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1
           ? targets.at(-1)
           : within.at(-1))
-      updateCurrent(top?.id.slice(4) ?? '')
+      updateCurrent(top?.id.slice(4) ?? 'examples')
     }
     inspect()
     window.addEventListener('scroll', inspect, { passive: true })
     return () => window.removeEventListener('scroll', inspect)
   }, [item, section])
+  useLayoutEffect(() => {
+    const bar = document.querySelector<HTMLElement>('.docBar nav')
+    const active = bar?.querySelector<HTMLElement>('a[aria-current]')
+    if (!bar || !active || !bar.clientWidth) return
+    const region = bar.getBoundingClientRect()
+    const link = active.getBoundingClientRect()
+    if (link.left < region.left) bar.scrollLeft -= region.left - link.left
+    if (link.right > region.right) bar.scrollLeft += link.right - region.right
+  }, [current, item])
   useLayoutEffect(() => {
     const side = document.getElementById('components-list')
     if (!side || q || !side.clientHeight) return
@@ -470,7 +545,7 @@ function Catalog({ name, section, config }: { config: P.PrismConfig; name: strin
     if (!active) return
     const box = side.getBoundingClientRect(),
       link = active.getBoundingClientRect()
-    const top = (side.querySelector('.filter')?.getBoundingClientRect().bottom ?? box.top) + 6
+    const top = box.top
     if (link.top < top) side.scrollTop -= top - link.top
     else if (link.bottom > box.bottom) side.scrollTop += link.bottom - box.bottom
   }, [item, q, menu])
@@ -487,16 +562,47 @@ function Catalog({ name, section, config }: { config: P.PrismConfig; name: strin
   }
   return (
     <div className="catalog">
-      <button
-        className="browse"
-        aria-expanded={menu}
-        aria-controls="components-list"
-        onClick={() => setMenu(!menu)}
-      >
-        <Menu size={16} />
-        {menu ? '收起目录' : '组件目录'} · {category}
-      </button>
-      <aside id="components-list" data-expanded={menu} aria-label="组件目录">
+      <div className="docBar">
+        <button
+          className="browse"
+          aria-expanded={menu}
+          aria-controls="component-directory"
+          onClick={() => setMenu(!menu)}
+        >
+          <Menu size={16} />
+          {menu ? '收起目录' : '组件目录'} <ChevronDown size={14} />
+        </button>
+        <nav aria-label="章节快捷导航">
+          {links
+            .filter(([id]) => !cards.some((c) => c.slug === id))
+            .map(([id, title]) => (
+              <a
+                key={id}
+                href={'#components/' + item + '/' + id}
+                aria-current={
+                  current === id || (id === 'examples' && cards.some((c) => c.slug === current))
+                    ? 'location'
+                    : undefined
+                }
+                onClick={() => {
+                  setMenu(false)
+                  jump(id)
+                }}
+              >
+                {title}
+              </a>
+            ))}
+        </nav>
+      </div>
+      {menu && (
+        <button
+          className="directoryBackdrop"
+          onClick={() => setMenu(false)}
+          aria-label="关闭组件目录"
+          tabIndex={-1}
+        />
+      )}
+      <aside id="component-directory" data-expanded={menu} aria-label="组件目录">
         <input
           className="filter"
           type="search"
@@ -505,27 +611,51 @@ function Catalog({ name, section, config }: { config: P.PrismConfig; name: strin
           value={q}
           onChange={(e) => search(e.target.value)}
         />
-        {!sections.length && <p role="status">没有匹配的组件</p>}
-        {sections.map(({ group, items }) => (
-          <section key={group}>
-            <b>
-              {group}
-              <small>{items.length}</small>
-            </b>
-            {items.map((n) => (
+        <div id="components-list">
+          {!sections.length && !patterns.some(matchesPattern) && <p role="status">没有匹配的组件</p>}
+          {sections.map(({ group, items }) => (
+            <section key={group}>
+              <b>
+                {group}
+                <small>{items.length}</small>
+              </b>
+              {items.map((n) => (
+                <a
+                  key={n}
+                  aria-current={n === item ? 'page' : undefined}
+                  className={n === item ? 'active' : ''}
+                  href={'#components/' + n}
+                  onClick={() => {
+                    setMenu(false)
+                    if (n === item && !section) window.scrollTo(0, 0)
+                  }}
+                >
+                  {n}
+                  <span>{chinese(n)}</span>
+                </a>
+              ))}
+            </section>
+          ))}
+        </div>
+        {patterns.some(matchesPattern) && (
+          <nav className="patternLinks" aria-label="组合示例">
+            <b>组合示例</b>
+            {patterns.filter(matchesPattern).map((p) => (
               <a
-                key={n}
-                aria-current={n === item ? 'page' : undefined}
-                className={n === item ? 'active' : ''}
-                href={'#components/' + n}
-                onClick={() => setMenu(false)}
+                key={p.value}
+                href={'#components/' + p.value}
+                onClick={() => {
+                  setMenu(false)
+                  search('')
+                  jump(p.value.split('/')[1])
+                }}
               >
-                {n}
-                <span>{chinese(n)}</span>
+                {p.label}
+                <ArrowUpRight size={14} />
               </a>
             ))}
-          </section>
-        ))}
+          </nav>
+        )}
       </aside>
       <article key={item}>
         <div className="eyebrow">
@@ -562,6 +692,13 @@ function Catalog({ name, section, config }: { config: P.PrismConfig; name: strin
             <p>
               下表列出原生 Select 的属性。Select.List 使用字符串数组表示选中项，支持 searchable、multiple
               和 sheetWhen。两种入口共享同一组外观属性。
+            </p>
+          )}
+          {item === 'ColorPicker' && (
+            <p>
+              自绘模式下，文本输入会逐次触发 onChange，包括尚未输入完整的 <code>#12</code>
+              。从非空值清空后会收到空字符串。色板选择在确认变更时提交，Esc
+              取消色板操作。建议将输入草稿与已保存的颜色分开管理。
             </p>
           )}
           {item === 'Dialog' && (
@@ -646,6 +783,23 @@ function Catalog({ name, section, config }: { config: P.PrismConfig; name: strin
             <p>{faq[item][1]}</p>
           </section>
         )}
+        <nav className="neighbors" aria-label="相邻组件">
+          {[-1, 1].map((offset) => {
+            const next = names[names.indexOf(item) + offset]
+            return (
+              next && (
+                <a key={next} href={'#components/' + next}>
+                  {offset < 0 && <ChevronLeft size={18} />}
+                  <span>
+                    <small>{offset < 0 ? '上一个' : '下一个'}</small>
+                    {next} {chinese(next)}
+                  </span>
+                  {offset > 0 && <ChevronRight size={18} />}
+                </a>
+              )
+            )
+          })}
+        </nav>
       </article>
       <nav className="onPage" aria-label="本页目录">
         <b>本页目录</b>
@@ -705,8 +859,8 @@ function Guide() {
       <h1>快速开始</h1>
       {upcoming && (
         <p>
-          本站演示 v{version} 的组件与模板，该版本尚未发布。下方命令安装的是公开预览版，部分新增 API
-          和示例需要等 v{version} 发布后才能使用。
+          本站演示 v{version} 的组件与模板，该版本尚未发布。下方命令安装的是已发布的 v{publishedVersion}
+          ，部分新增 API 和示例需要等 v{version} 发布后才能使用。
         </p>
       )}
       <h2>安装组件库</h2>
@@ -714,7 +868,7 @@ function Guide() {
         在已有 React 19 和 React DOM 19 的项目中安装指定版本。版本变化见{' '}
         <a href="https://github.com/CRACKRAMMER/PrismDesign/releases">GitHub Releases</a>。
       </p>
-      <CopyCode text={`npm install --save-exact @crackrammer/prism-design-react@${publishedVersion}`} />
+      <CopyCode text={install} />
       <h2>使用组件</h2>
       <CopyCode
         text={
@@ -795,7 +949,6 @@ function Templates({ name }: { name: string }) {
 function App() {
   const [route, set] = useState(() => location.hash.slice(1)),
     [searching, show] = useState(false),
-    [query, filter] = useState(''),
     [mobile, expand] = useState(false)
   const { value, update, error } = P.usePreferences(store, P.defaults, ['mode', 'density'])
   const [style, selectStyle] = useState<StyleName | 'mixed'>('core')
@@ -809,9 +962,25 @@ function App() {
   const [page = 'home', name = '', section = ''] = route.split('/'),
     home = !page || page === 'home'
   const change = (p: Partial<P.Preference>) => void update(P.preferences(p, value))
-  const dark =
-    value.mode === 'dark' ||
-    (value.mode === 'system' && matchMedia('(prefers-color-scheme:dark)').matches)
+  const [systemDark, setSystemDark] = useState(() => matchMedia('(prefers-color-scheme:dark)').matches)
+  const dark = value.mode === 'dark' || (value.mode === 'system' && systemDark)
+  useEffect(() => {
+    const scheme = matchMedia('(prefers-color-scheme:dark)')
+    const sync = () => setSystemDark(scheme.matches)
+    scheme.addEventListener('change', sync)
+    return () => scheme.removeEventListener('change', sync)
+  }, [])
+  useEffect(() => {
+    const title =
+      page === 'components' && names.includes(name)
+        ? name + ' ' + chinese(name)
+        : routes[page as keyof typeof routes]
+    document.title = home ? 'Prism Design · React 设计系统' : (title ?? '指南') + ' · Prism Design'
+  }, [home, page, name])
+  function openSearch() {
+    expand(false)
+    show(true)
+  }
   useEffect(() => {
     const go = () => {
       set(location.hash.slice(1))
@@ -820,10 +989,11 @@ function App() {
       if (!location.hash.startsWith('#components/')) window.scrollTo(0, 0)
     }
     const keyboard = (e: KeyboardEvent) => {
+      if (e.isComposing || e.defaultPrevented) return
+      if (e.key === 'Escape') expand(false)
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        filter('')
-        show(true)
+        openSearch()
       }
     }
     window.addEventListener('hashchange', go)
@@ -837,7 +1007,7 @@ function App() {
     <div className="chips" role="group" aria-label="工坊预设">
       {styles.map((d) => (
         <button key={d} aria-pressed={d === style} onClick={() => choose(d)}>
-          <i style={{ background: presets[d].variables?.light?.accent }} />
+          <i style={{ background: presets[d].variables?.[dark ? 'dark' : 'light']?.accent }} />
           {titles[d]}
         </button>
       ))}
@@ -846,36 +1016,49 @@ function App() {
 
   return (
     <div id="site" data-night={dark} data-page={page}>
-      <header id="nav">
+      <header
+        id="nav"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) expand(false)
+        }}
+      >
         <div className="wrap">
           <a className="brand" href="#home">
             <img alt="" src={base + 'mark.svg'} width="31" />
             Prism Design
           </a>
-          <nav className={mobile ? 'expanded' : ''}>
+          <nav id="primary-nav" aria-label="主导航" className={mobile ? 'expanded' : ''}>
             {Object.entries(routes).map(([k, v]) => (
-              <a key={k} className={(page || 'home') === k ? 'current' : ''} href={'#' + k}>
+              <a
+                key={k}
+                aria-current={(page || 'home') === k ? 'page' : undefined}
+                onClick={() => expand(false)}
+                className={(page || 'home') === k ? 'current' : ''}
+                href={'#' + k}
+              >
                 {v}
               </a>
             ))}
           </nav>
           <div className="tools">
-            <button
-              className="search"
-              aria-label="搜索组件"
-              onClick={() => {
-                filter('')
-                show(true)
-              }}
-            >
+            <button className="search" aria-label="搜索组件" onClick={openSearch}>
               <Search size={16} />
               <span>搜索组件</span>
-              <kbd>⌘ K</kbd>
+              <kbd>{shortcut}</kbd>
             </button>
             <button aria-label="切换明暗" onClick={() => change({ mode: dark ? 'light' : 'dark' })}>
               {dark ? <Sun size={19} /> : <Moon size={19} />}
             </button>
-            <button className="mobile" aria-label="菜单" onClick={() => expand(!mobile)}>
+            <a className="github" href={repo} aria-label="GitHub 仓库" title="GitHub">
+              <Github size={19} />
+            </a>
+            <button
+              className="mobile"
+              aria-controls="primary-nav"
+              aria-expanded={mobile}
+              aria-label="菜单"
+              onClick={() => expand(!mobile)}
+            >
               {mobile ? <X /> : <Menu />}
             </button>
           </div>
@@ -886,15 +1069,18 @@ function App() {
         {home && (
           <section className="hero">
             <div>
-              <span className="release">
+              <a href={repo + '/releases'} className="release">
                 <i /> v{version}
                 {upcoming && ' · 文档预览'}
-              </span>
-              <h1>Prism Design</h1>
+                <ChevronRight size={13} />
+              </a>
+              <h1>
+                Prism <span>Design</span>
+              </h1>
               <p>
-                面向 React 和跨平台应用的开源组件库。
+                面向 React 的跨平台开源组件库。
                 <br />
-                在主题工坊调整颜色、尺寸与组件默认样式。
+                组合组件、调试交互，导出项目专属的主题配置。
               </p>
               <div className="actions">
                 <a href="#start">
@@ -904,6 +1090,15 @@ function App() {
                   浏览组件 <span>{names.length}</span>
                 </a>
               </div>
+              <div className="quickInstall">
+                <Terminal size={16} />
+                <div className="snippet">
+                  <code>
+                    npm install --save-exact <span>{packageSpec}</span>
+                  </code>
+                  <ClipboardAction label="复制安装命令" value={install} />
+                </div>
+              </div>
             </div>
             <img src={base + 'prism.svg'} alt="多层玻璃棱镜折射出彩色光束" />
           </section>
@@ -912,15 +1107,34 @@ function App() {
           {home ? (
             <>
               <div className="line previewHead">
-                <h2>组件预览</h2>
+                <div className="line">
+                  <h2>组件预览</h2>
+                  <a href="#studio">
+                    <Palette size={15} />
+                    自定义外观
+                    <ArrowUpRight size={14} />
+                  </a>
+                </div>
                 {tabs}
               </div>
               <Examples />
+              <nav className="previewLinks" aria-label="预览组件文档">
+                {['Form', 'Calendar', 'Switch'].map((n) => (
+                  <a key={n} href={'#components/' + n}>
+                    {n} {chinese(n)} <ArrowUpRight size={14} />
+                  </a>
+                ))}
+              </nav>
             </>
           ) : page === 'studio' ? (
             <article className="studio">
               <div className="eyebrow">THEME STUDIO</div>
-              <h1>主题工坊</h1>
+              <div className="studioHeading">
+                <h1>主题工坊</h1>
+                <a href="#start">
+                  如何接入 <ArrowUpRight size={14} />
+                </a>
+              </div>
               {tabs}
               <div className="studioOptions">
                 <P.Button aria-pressed={style === 'mixed'} onClick={() => choose('mixed')}>
@@ -967,33 +1181,36 @@ function App() {
             </article>
           ) : page === 'components' ? (
             <Catalog config={config} section={section} name={name} />
+          ) : page === 'extensions' ? (
+            <Suspense fallback={<p>加载扩展…</p>}>
+              <Extensions name={name} upcoming={upcoming} />
+            </Suspense>
           ) : page === 'templates' ? (
             <Templates name={name} />
           ) : (
             <Guide />
           )}
-          <P.Dialog open={searching} onOpenChange={show} title="搜索组件">
-            <P.Input
-              aria-label="输入名称"
-              placeholder="Button、Dialog…"
-              value={query}
-              onChange={(e) => filter(e.target.value)}
-            />
-            <div className="results">
-              {names
-                .filter((n) => matches(n, query))
-                .map((n) => (
-                  <a href={'#components/' + n} onClick={() => show(false)} key={n}>
-                    {n} {chinese(n)}
-                    <ArrowUpRight size={15} />
-                  </a>
-                ))}
-            </div>
-          </P.Dialog>
+          <P.CommandPalette
+            className="docSearch"
+            title="搜索组件"
+            placeholder="输入名称、分类或关键词"
+            open={searching}
+            onOpenChange={show}
+            items={[...commands, ...extensionCommands, ...patterns]}
+            empty="没有匹配的组件，试试“日期”或“布局”"
+            onSelect={(name) => {
+              const hash = name.startsWith('extensions/') ? '#' + name : '#components/' + name
+              if (location.hash === hash) window.scrollTo(0, 0)
+              else location.hash = hash
+            }}
+          />
         </P.PrismProvider>
       </main>
       <footer className="wrap line">
-        <span>Prism Design</span>
+        <span>Prism Design · MIT</span>
+        <a href={repo}>
+          GitHub <ArrowUpRight size={14} />
+        </a>
         {import.meta.env.MODE === 'website' && <a href="/">项目目录</a>}
         {import.meta.env.MODE === 'website' && <a href={base + 'licenses.txt'}>第三方许可</a>}
         <a href="#studio">

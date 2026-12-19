@@ -18,6 +18,10 @@ import './releases.mjs'
 const read = (path) => readFileSync(path, 'utf8')
 const { version } = JSON.parse(read('packages/react/package.json'))
 assert.match(version, /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/)
+const notes = 'releases/' + version + '.md'
+assert.equal(read(notes).split('\n')[0].trim(), '# PrismDesign ' + version, notes)
+for (const id of readdirSync('packages'))
+  assert.equal(JSON.parse(read('packages/' + id + '/package.json')).version, version, id)
 const license = read('LICENSE')
 const candidates = resolve('.artifacts', 'releases')
 mkdirSync(candidates, { recursive: true })
@@ -59,7 +63,25 @@ function inspect(file) {
   }
   checkTargets(manifest.exports)
   checkTargets(manifest.bin)
-  if (['@crackrammer/prism-design-cli', '@crackrammer/prism-design-react'].includes(name))
+  if (name === '@crackrammer/prism-design-pdf-viewer') {
+    assert.equal(
+      extract('dist/PDFJS-LICENSE'),
+      read('packages/pdf-viewer/node_modules/pdfjs-dist/LICENSE'),
+    )
+    assert.equal(
+      sha(
+        execFileSync('tar', ['-xOzf', path, 'package/dist/pdf.worker.min.mjs'], {
+          maxBuffer: 16 * 1024 * 1024,
+        }),
+      ),
+      sha(readFileSync('packages/pdf-viewer/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs')),
+    )
+  }
+  if (
+    ['cli', 'react', ...JSON.parse(read('release-groups.json')).extensions].some(
+      (id) => name === '@crackrammer/prism-design-' + id,
+    )
+  )
     assert.ok(files.has('package/README.md'), name)
   if (name === '@crackrammer/prism-design-cli') {
     const versions = JSON.parse(extract('dist/versions.json'))
@@ -96,7 +118,7 @@ try {
   await verifyCandidate(archives, version)
   for (const asset of ['LICENSE', 'THIRD_PARTY.md']) copyFileSync(asset, join(dir, asset))
   copyFileSync('apps/docs/src/integration.tsx', join(dir, 'integration.tsx'))
-  copyFileSync('releases/' + version + '.md', join(dir, 'RELEASE.md'))
+  copyFileSync(notes, join(dir, 'RELEASE.md'))
   writeFileSync(
     join(dir, 'manifest.json'),
     JSON.stringify({ version, tag: 'latest', packages }, null, 2) + '\n',

@@ -2,7 +2,10 @@ import { fields } from '../packages/tokens/dist/index.js'
 import ts from 'typescript'
 import { readFileSync, writeFileSync } from 'node:fs'
 const entry = 'packages/react/src/index.ts'
-const program = ts.createProgram([entry], {
+const extensionEntries = JSON.parse(readFileSync('release-groups.json')).extensions.map(
+  (id) => 'packages/' + id + '/dist/index.d.ts',
+)
+const program = ts.createProgram([entry, ...extensionEntries], {
   strict: true,
   target: ts.ScriptTarget.ES2022,
   moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -117,3 +120,36 @@ for (const member of checker.getExportsOfModule(checker.getSymbolAtLocation(sour
 }
 if (Object.keys(result).length !== names.length) throw Error('Missing component metadata')
 writeFileSync('apps/docs/src/api.json', JSON.stringify(result))
+
+// Derive the extension reference from the signatures shipped to consumers.
+// Restrict the table to component-specific props, excluding inherited DOM events.
+const extensionAPI = {}
+for (const path of extensionEntries) {
+  const file = program.getSourceFile(path)
+  const members = checker.getExportsOfModule(checker.getSymbolAtLocation(file))
+  for (const member of members) {
+    if (!members.some((p) => p.name === member.name + 'Props')) continue
+    const arg = checker
+      .getTypeOfSymbolAtLocation(member, file)
+      .getCallSignatures()[0]
+      ?.getParameters()[0]
+    if (!arg) continue
+    const props = checker.getTypeOfSymbolAtLocation(arg, file)
+    extensionAPI[member.name] = props
+      .getProperties()
+      .filter((p) => p.declarations?.some((d) => !d.getSourceFile().fileName.includes('node_modules')))
+      .map((p) => ({
+        name: p.name,
+        required: !(p.flags & ts.SymbolFlags.Optional),
+        type: checker
+          .typeToString(
+            checker.getTypeOfSymbolAtLocation(p, file),
+            file,
+            ts.TypeFormatFlags.NoTruncation,
+          )
+          .replace(/ \| undefined$/, '')
+          .replace(/import\("[^"]+"\)\./g, ''),
+      }))
+  }
+}
+writeFileSync('apps/docs/src/extension-api.json', JSON.stringify(extensionAPI))

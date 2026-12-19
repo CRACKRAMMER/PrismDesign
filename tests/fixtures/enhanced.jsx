@@ -73,6 +73,41 @@ export function Enhanced({ name }) {
   const [flag, set] = useState(false)
   const [items, update] = useState(Array.from({ length: 200 }, (_, i) => 100 + i))
   window.toggle = set
+  if (name === 'actions')
+    return (
+      <>
+        <P.Tag onClick={() => note('tag')} onRemove={() => note('remove')}>
+          Label
+        </P.Tag>
+        <P.Card onClick={() => note('card')} onDismiss={() => note('dismiss')}>
+          Card
+        </P.Card>
+        <P.SpeedDial trigger="Actions" items={opts} onChange={note} />
+        <P.Pagination page={9} total={flag ? 0 : 3} onChange={note} />
+      </>
+    )
+  if (name === 'rating') return <P.Rating onChange={note} />
+  if (name === 'async-segmented')
+    return <P.Segmented aria-label="mode" options={flag ? opts : []} onChange={note} />
+  if (name === 'slides')
+    return (
+      <P.PrismProvider motion={flag ? 'reduced' : 'system'}>
+        <P.Steps items={['draft', 'review', 'release']} current={1} status="error" />
+        <P.Carousel items={['First', 'Second', 'Third']} autoPlay interval={1000} />
+      </P.PrismProvider>
+    )
+  if (name === 'disabled-list')
+    return <P.Select.List label="disabled" options={opts} open disabled onOpenChange={note} />
+  if (name === 'pending')
+    return (
+      <>
+        <P.Button loading={flag}>保存草稿</P.Button>
+        <P.Button loading={flag} icon={<span style={{ width: 26 }}>+</span>}>
+          继续
+        </P.Button>
+        <P.Avatar alt="王小明" src="data:image/png;base64,AAAA" onError={() => note('failed')} />
+      </>
+    )
   if (name === 'dashboard') return <Dashboard />
   if (name === 'shrink')
     return (

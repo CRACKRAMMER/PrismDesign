@@ -1,0 +1,43 @@
+[data-pd-component='CodeEditor'] {
+  box-sizing: border-box;
+  height: 320px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--pd-text, #21293c);
+  background: var(--pd-surface, #fff);
+  border: 1px solid var(--pd-border, #c5cad8);
+  border-radius: var(--pd-radius, 8px);
+  font:
+    14px/1.6 ui-monospace,
+    monospace;
+}
+[data-pd-component='CodeEditor']:focus-within {
+  outline: 2px solid var(--pd-accent, #5251ce);
+  outline-offset: 2px;
+}
+[data-pd-component='CodeEditor'] .cm-editor {
+  height: 100%;
+  outline: none;
+}
+[data-pd-component='CodeEditor'] .cm-editor .cm-scroller {
+  font: inherit;
+  overscroll-behavior: contain;
+}
+[data-pd-component='CodeEditor'] .cm-editor .cm-content {
+  padding-block: 10px;
+  caret-color: var(--pd-text, #21293c);
+}
+[data-pd-component='CodeEditor'] .cm-editor .cm-gutters {
+  color: var(--pd-muted, #67708a);
+  background: var(--pd-canvas, #f3f5fa);
+  border-color: var(--pd-border, #c5cad8);
+}
+[data-pd-component='CodeEditor'] .cm-editor :is(.cm-activeLine, .cm-activeLineGutter) {
+  background: color-mix(in srgb, var(--pd-accent, #5251ce) 8%, transparent);
+}
+[data-pd-component='CodeEditor'] .cm-editor .cm-cursor {
+  border-color: var(--pd-text, #21293c);
+}
+[data-pd-component='CodeEditor'] .cm-editor .cm-selectionBackground {
+  background: color-mix(in srgb, var(--pd-accent, #5251ce) 23%, transparent);
+}

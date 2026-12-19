@@ -18,6 +18,10 @@ const browser = await launchBrowser()
 try {
   const page = await browser.newPage()
   const errors = []
+  const samples = new Set()
+  page.on('request', (request) => {
+    if (/\.(mp3|webm)$/.test(request.url())) samples.add(request.url())
+  })
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('response', (r) => {
     if (r.status() >= 400) errors.push([r.status(), r.url()])
@@ -112,6 +116,24 @@ try {
   await page.locator('[data-slot=floating-panel][data-pd-component=DatePicker]').waitFor()
   await page.keyboard.press('Escape')
   await page.locator('[data-slot=floating-panel]').waitFor({ state: 'hidden' })
+  if (!live) {
+    assert.equal(samples.size, 0)
+    await page.goto(base + 'prism-design/#extensions/media')
+    for (const tag of ['audio', 'video']) {
+      await page.waitForFunction((tag) => document.querySelector(tag)?.duration > 0, tag)
+      const element = page.locator(tag)
+      assert.ok(
+        await element.evaluate((n) => n.paused && n.currentSrc.includes('/prism-design/assets/')),
+      )
+    }
+    assert.equal(samples.size, 2)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await page.goto(base + 'prism-design/#extensions/pdf-viewer')
+    await page.locator('.textLayer span').first().waitFor()
+    assert.ok(
+      page.workers().some((worker) => worker.url().includes('/prism-design/assets/pdf.worker.min-')),
+    )
+  }
   assert.deepEqual(errors, [])
   for (const path of [
     'prism-design/integration.html',

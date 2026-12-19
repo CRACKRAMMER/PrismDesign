@@ -256,8 +256,59 @@ function BoundedMenu() {
     </>
   )
 }
+function CompoundTrigger() {
+  const [open, setOpen] = useState(false)
+  const group = useRef<HTMLDivElement>(null)
+  const primary = useRef<HTMLButtonElement>(null)
+  return (
+    <>
+      <div ref={group}>
+        <button ref={primary} onClick={() => setOpen(!open)}>
+          Filter
+        </button>
+        <button onClick={() => log('clear')}>Clear</button>
+      </div>
+      <P.FloatingPanel
+        anchor={group}
+        returnFocusRef={primary}
+        open={open}
+        focusOnOpen
+        onDismiss={() => setOpen(false)}
+      >
+        <button>Inside</button>
+      </P.FloatingPanel>
+      <button style={{ position: 'fixed', bottom: 10 }} onClick={() => log('outside')}>
+        Outside
+      </button>
+    </>
+  )
+}
 function Sample({ name }: { name: string }) {
   switch (name) {
+    case 'compound':
+      return <CompoundTrigger />
+    case 'eight-items':
+    case 'short-list':
+    case 'virtual-short':
+      return (
+        <div style={{ width: 180, margin: 32 }}>
+          <P.Select.List
+            label="Status"
+            searchable={false}
+            value={['2']}
+            onChange={log}
+            virtual={name === 'virtual-short'}
+            options={Array.from(
+              { length: name === 'virtual-short' ? 1000 : name === 'eight-items' ? 8 : 6 },
+              (_, i) => ({
+                value: String(i),
+                label: i === 3 || i === 4 ? 'Intermediate option with extra text' : 'Item ' + i,
+              }),
+            )}
+            sheetWhen={(width, count) => width < 640 && count > 5}
+          />
+        </div>
+      )
     case 'native-host':
     case 'registered-host':
       return <Host register={name === 'registered-host'} />
@@ -394,7 +445,7 @@ function Sample({ name }: { name: string }) {
       return null
   }
 }
-const root = createRoot(document.querySelector('main')!)
+export const root = createRoot(document.querySelector('main')!)
 window.show = (name) => {
   window.events = []
   root.render(
