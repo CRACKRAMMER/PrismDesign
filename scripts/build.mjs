@@ -3,7 +3,15 @@ import './releases.mjs'
 import './tokens.mjs'
 import { build } from 'esbuild'
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync, copyFileSync, rmSync, mkdirSync, cpSync } from 'node:fs'
+import {
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+  copyFileSync,
+  rmSync,
+  mkdirSync,
+  cpSync,
+} from 'node:fs'
 import { emit } from './tokens.mjs'
 const tsc = process.execPath
 const modules = Object.keys(
@@ -62,6 +70,24 @@ for (const pkg of ['tokens', 'headless', ...modules, 'framework', 'tauri', 'reac
       emit(pkg, 'presets/' + id + '.json', JSON.stringify(config, null, 2))
   }
   if (pkg === 'react') {
+    // Splitting may emit side-effect imports for chunks already reached by
+    // static bindings. Keep genuine side effects and avoid redundant imports
+    // that esbuild warns about when consumers respect sideEffects: ["**/*.css"].
+    const named = new Set()
+    function visit(file) {
+      if (named.has(file)) return
+      named.add(file)
+      const source = readFileSync(outdir + '/' + file, 'utf8')
+      for (const [, child] of source.matchAll(/from "\.\/(chunk-[\w-]+\.js)";/g)) visit(child)
+    }
+    visit('index.js')
+    const barrel = outdir + '/index.js'
+    writeFileSync(
+      barrel,
+      readFileSync(barrel, 'utf8').replace(/^import "\.\/(chunk-[\w-]+\.js)";\n/gm, (line, file) =>
+        named.has(file) ? '' : line,
+      ),
+    )
     copyFileSync(outdir + '/index.css', outdir + '/styles.css')
     const catalog = JSON.parse(readFileSync(dir + '/registry.json'))
     const cli = 'packages/cli/dist'

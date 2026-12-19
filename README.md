@@ -1,12 +1,12 @@
 # Prism Design
 
-React 19 + TypeScript 组件库、可替换的应用服务与跨平台模板。**0.2.0-preview.8** 提供 [63 个组件](docs/COMPONENT_REVIEW.md) 和 114 个独立示例。参阅[外观配置](docs/APPEARANCE.md)和[升级指南](releases/0.2.0-preview.8.md)。
+React 19 + TypeScript 组件库、可替换的应用服务与跨平台模板。**1.0.0** 提供 [63 个组件](docs/COMPONENT_REVIEW.md) 和 125 个独立示例。参阅[外观配置](docs/APPEARANCE.md)、[八项组件增强](docs/COMPONENT_ENHANCEMENTS.md)和[升级指南](releases/1.0.0.md)。
 
 [项目目录](https://projects.crackrammer.com/) · [Prism Design 官网](https://projects.crackrammer.com/prism-design/) · [独立部署与回滚](WEBSITE.md)
 
-[npm React 包](https://www.npmjs.com/package/@crackrammer/prism-design-react/v/0.2.0-preview.8) · [GitHub 预发布版与校验表](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v0.2.0-preview.8)
+[npm React 包](https://www.npmjs.com/package/@crackrammer/prism-design-react) · [GitHub Releases](https://github.com/CRACKRAMMER/PrismDesign/releases)
 
-24 个公开包已与归档逐包核对。四套隔离消费环境均通过安装和构建验证。线上官网排除内部接入验证页。
+[1.0.0 正式版](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v1.0.0) 包含版本说明、24 个包的归档及校验清单。
 
 ## 快速查看
 
@@ -42,12 +42,12 @@ pnpm dev
 
 ## 接入方式
 
-工作区内通过 workspace 依赖引用各包。在已有 React 19 和 React DOM 19 的工程中锁定版本。首个预览版不使用 latest 标签。请勿安装 npm 暂存期间的 0.0.0-stage 占位版本。
+工作区内通过 workspace 依赖引用各包。在已有 React 19 和 React DOM 19 的工程中锁定版本。从本地归档迁移时，更新依赖和锁文件，确认能从 npm 重新安装后再移除旧归档。
 
 ```sh
-npm install --save-exact @crackrammer/prism-design-react@0.2.0-preview.8
+npm install --save-exact @crackrammer/prism-design-react@1.0.0
 # 需要源码模式或工坊配置同步时再安装 CLI
-npm install --save-dev --save-exact @crackrammer/prism-design-cli@0.2.0-preview.8
+npm install --save-dev --save-exact @crackrammer/prism-design-cli@1.0.0
 ```
 
 ```tsx
@@ -83,13 +83,13 @@ export function Example() {
 安装依赖及 Chromium 后，在仓库根目录执行以下命令。需要 Node.js 26、pnpm 12.4.1、npm、Git 和 tar，第三方包使用本机缓存或配置的包源。
 
 ```sh
-pnpm run preview:prepare
-(cd .artifacts/previews/0.2.0-preview.8 && sha256sum -c SHA256SUMS)
+pnpm run release:prepare
+(cd .artifacts/releases/1.0.0 && sha256sum -c SHA256SUMS)
 ```
 
 该流程只生成本地文件。它构建并运行单元、浏览器、SSR、CLI 与模板测试，检查 24 个包的入口、版本、内部依赖及许可。随后在回环地址启动临时只读包源，分别用 npm 和 pnpm 从确切包名安装，删除安装目录后按锁文件离线重装，再检查 React 单例、严格类型、Vite 生产构建和浏览器中的局部配色与组件。按四个项目的 React、TypeScript 和 Vite 版本分别重跑接入场景，比对组件包及所有内部运行时依赖的锁文件摘要。临时包源仅提供本轮候选包，结束时自动关闭。
 
-输出目录为 `.artifacts/previews/0.2.0-preview.8/`。包含 24 个 tgz、总归档、SHA256SUMS、manifest.json、integration.tsx、许可与说明。再次运行会刷新同版本的本地候选目录。发布前仍需核对版权与命名空间授权，实际发包后另行验证 npm 公开安装、GitHub Release 归档和摘要。当前命令不含发布操作。
+输出目录为 `.artifacts/releases/1.0.0/`。包含 24 个 tgz、总归档、SHA256SUMS、manifest.json、integration.tsx、许可与说明。再次运行会刷新同版本的本地候选目录。发布前仍需核对版权与命名空间授权，实际发包后另行验证 npm 公开安装、GitHub Release 归档和摘要。当前命令不含发布操作。
 
 ## CLI 与打包
 
@@ -135,13 +135,13 @@ cargo check --locked --manifest-path templates/desktop/src-tauri/Cargo.toml
 
 自有代码与模板使用 [MIT](LICENSE)。[第三方依赖说明](THIRD_PARTY.md) 记录包边界和待核对的素材。分发复制的源码时保留相应的版权与许可文本。
 
-## 稳定发布前待办
+## 后续工作
 
 - 补全各组件的高阶行为、插槽文档与异常状态。对弹层定位、表单联动、读屏、长文本、RTL、触控和输入法进行专项验证。
 - 记录目标浏览器及原生系统兼容下界、性能预算和可复核的视觉基线，实机验收窗口、托盘和更新流程。
-- 补齐各发布组之间的兼容矩阵与迁移工具。核实包名归属、发布权限和维护策略。
+- 补齐各发布组之间的兼容矩阵与迁移工具。
 - 附录 B 的 21 个专业组件和用户自行安装插件继续保留为后续工作。详见[架构审阅稿](ARCHITECTURE.review.md)。
 
-## 核验公开预览包
+## 核验公开包
 
-下载对应 GitHub Release 的 manifest.json。在同版本工作区运行 `node scripts/verify-public.mjs /path/to/manifest.json`，逐包核对 preview 标签、完整性与依赖，随后用四套隔离环境验证公开安装、冻结锁重装、SSR、生产构建和浏览器交互。
+下载对应 GitHub Release 的 manifest.json。在同版本工作区运行 `node scripts/verify-public.mjs /path/to/manifest.json`，逐包核对 latest 标签、完整性与依赖，随后用四套隔离环境验证公开安装、冻结锁重装、SSR、生产构建和浏览器交互。

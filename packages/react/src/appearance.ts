@@ -23,7 +23,9 @@ type Preset<C extends ComponentName> = Extract<
 export type Appearance<C extends ComponentName> = Visual<C> & { preset?: Preset<C> }
 export const ConfigContext = sharedContext<PrismConfig>('appearance', { version: 1 })
 declare const process: { env: { NODE_ENV?: string } }
-export const development = process.env.NODE_ENV === 'development'
+export const development =
+  (typeof process !== 'undefined' && !!process.env && process.env.NODE_ENV === 'development') ||
+  (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
 
 export function useAppearance<C extends ComponentName, P extends object>(
   id: C,

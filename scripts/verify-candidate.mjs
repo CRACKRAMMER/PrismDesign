@@ -98,7 +98,7 @@ export const profiles = [
     node: '26.6.6',
   },
 ]
-export async function checkConsumer(cwd, profile, url, version, browser) {
+export async function checkConsumer(cwd, profile, url, version, browser, names) {
   const { manager, react, typescript, vite } = profile
   console.log(profile.name, manager, 'React', react, 'TypeScript', typescript, 'Vite', vite)
   mkdirSync(cwd)
@@ -109,7 +109,7 @@ export async function checkConsumer(cwd, profile, url, version, browser) {
       // Vite preview sets NODE_ENV on the parent. Subsequent installs still need devDependencies.
       const env = { ...process.env }
       delete env.NODE_ENV
-      // Never reuse metadata from a previous preview during public verification.
+      // Never reuse metadata from a previous build during public verification.
       // Keep the same private cache for the subsequent offline frozen reinstall.
       if (publicRegistry && cmd === 'pnpm') env.XDG_CACHE_HOME = join(cwd, '.cache')
       return await runFile(cmd, args, { cwd, timeout: 120000, env })
@@ -128,14 +128,18 @@ export async function checkConsumer(cwd, profile, url, version, browser) {
   write(
     'package.json',
     json({
-      name: 'preview-consumer',
+      name: 'release-consumer',
       private: true,
       type: 'module',
       scripts: {
         build:
           'node ./node_modules/typescript/bin/tsc --noEmit && node ./node_modules/vite/bin/vite.js build',
       },
-      dependencies: { '@crackrammer/prism-design-react': version, react, 'react-dom': react },
+      dependencies: {
+        ...Object.fromEntries(names.map((name) => [name, version])),
+        react,
+        'react-dom': react,
+      },
       devDependencies: {
         typescript,
         vite,
@@ -187,6 +191,17 @@ export async function checkConsumer(cwd, profile, url, version, browser) {
     '-e',
     `
     import assert from 'node:assert/strict'
+    import {readFileSync} from 'node:fs'
+    for (const name of ${json(names)}) {
+      if (name.endsWith('-cli')) continue
+      if (name.endsWith('-tailwind')) {
+        assert.match(readFileSync(new URL(import.meta.resolve(name+'/theme.css')), 'utf8'), /@theme/)
+      } else {
+        const mod=await import(name)
+        if (typeof mod.default==='string') assert.equal(mod.default.trim(),readFileSync(new URL(import.meta.resolve(name+'/tokens.css')),'utf8').trim())
+        if (name.endsWith('-framework')||name.endsWith('-shortcuts')) await import(name+'/react')
+      }
+    }
     const ui=import.meta.resolve('@crackrammer/prism-design-react')
     const headless=import.meta.resolve('@crackrammer/prism-design-headless',ui)
     for(const name of ['react','react-dom']){
@@ -197,6 +212,16 @@ export async function checkConsumer(cwd, profile, url, version, browser) {
     assert.equal(parseConfig({version:1}).version,1)
   `,
   )
+  const bin = JSON.parse(
+    readFileSync(join(cwd, 'node_modules/@crackrammer/prism-design-cli/package.json'), 'utf8'),
+  ).bin['prism-design']
+  const help = await run(
+    process.execPath,
+    join('node_modules/@crackrammer/prism-design-cli', bin),
+    '--help',
+  )
+  assert.match(help.stdout, /prism-design init/)
+  console.log('Verified installed entry points:', names.length)
   await run(manager, 'run', 'build')
   await checkPage(cwd, browser)
   console.log(
@@ -204,15 +229,9 @@ export async function checkConsumer(cwd, profile, url, version, browser) {
   )
 }
 
-export async function verifyPreview(archives, version) {
-  const root = mkdtempSync(join(homedir(), '.prism-preview-'))
-  const required = new Set(['@crackrammer/prism-design-react'])
-  for (const name of required) {
-    const pkg = archives.find((p) => p.manifest.name === name)
-    assert.ok(pkg, 'Missing package ' + name)
-    for (const dep of Object.keys(pkg.manifest.dependencies ?? {}))
-      if (dep.startsWith('@crackrammer/prism-design-')) required.add(dep)
-  }
+export async function verifyCandidate(archives, version) {
+  const root = mkdtempSync(join(homedir(), '.prism-candidate-'))
+  const names = archives.map((p) => p.manifest.name)
   const requests = new Set()
   const server = createServer((req, res) => {
     const path = req.url
@@ -231,7 +250,7 @@ export async function verifyPreview(archives, version) {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(
       json({
         name: path,
-        'dist-tags': { preview: version },
+        'dist-tags': { latest: version },
         versions: { [version]: { ...manifest, dist: { integrity, tarball: url + file } } },
       }),
     )
@@ -245,12 +264,12 @@ export async function verifyPreview(archives, version) {
     for (const profile of profiles) {
       url = base + profile.name + '/'
       requests.clear()
-      await checkConsumer(join(root, profile.name), profile, url, version, browser)
+      await checkConsumer(join(root, profile.name), profile, url, version, browser, names)
       const lock = readFileSync(
         join(root, profile.name, profile.manager === 'npm' ? 'package-lock.json' : 'pnpm-lock.yaml'),
         'utf8',
       )
-      for (const pkg of archives.filter((p) => required.has(p.manifest.name))) {
+      for (const pkg of archives) {
         assert.ok(requests.has(pkg.manifest.name), 'Missing local metadata for ' + pkg.manifest.name)
         assert.ok(lock.includes(pkg.integrity), 'Wrong integrity for ' + pkg.manifest.name)
       }

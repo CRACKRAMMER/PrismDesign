@@ -1,6 +1,6 @@
 # PrismDesign v1.0 技术架构深度设计（审阅稿）
 
-[当前实现与交互复审](docs/COMPONENT_REVIEW.md) · [候选版本说明](releases/0.2.0-preview.8.md)
+[当前实现与交互复审](docs/COMPONENT_REVIEW.md) · [候选版本说明](releases/1.0.0.md)
 
 **审阅版 0.1 · 2026-12-18 · 目标版本 v1.0**
 面向第三方 React 开发者的独立开源设计系统、组件库和模块化应用框架。本文用于决定工程边界、接口与验收方式。示例是拟议接口，未发布或运行验证。

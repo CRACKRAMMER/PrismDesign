@@ -2,6 +2,14 @@ import { sharedContext } from './context'
 import { useContext, useMemo, type ReactNode } from 'react'
 
 export const zhCN = {
+  filter: '筛选',
+  all: '全部',
+  expand: '展开详情',
+  year: '年',
+  month: '月',
+  week: '周',
+  gradient: '渐变',
+  angle: '角度',
   date: '日期',
   time: '时间',
   dateTime: '日期和时间',
@@ -64,6 +72,14 @@ export const zhCN = {
 }
 export type Messages = typeof zhCN
 export const enUS: Messages = {
+  filter: 'Filter',
+  all: 'All',
+  expand: 'Expand details',
+  year: 'Year',
+  month: 'Month',
+  week: 'Week',
+  gradient: 'Gradient',
+  angle: 'Angle',
   date: 'Date',
   time: 'Time',
   dateTime: 'Date and time',

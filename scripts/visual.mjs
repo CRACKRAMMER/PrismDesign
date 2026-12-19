@@ -188,12 +188,31 @@ async function capture(page, url, key, host) {
       }),
     )
   })
-  const shot = await page.screenshot({
-    fullPage: true,
-    caret: 'hide',
-    path: join(output, key + '-' + host + '.png'),
+  // Record unmodified geometry above. Snap only the test grid origins to
+  // physical pixels for capture, so fractional tracks don't resample painted
+  // edges, gradients or modal frames. The components keep their original size.
+  await page.evaluate(() => {
+    const snap = (v) => Math.round(v * devicePixelRatio) / devicePixelRatio - v + 'px'
+    for (const cell of document.querySelectorAll('[data-case]')) {
+      const { x, y } = cell.getBoundingClientRect()
+      Object.assign(cell.style, { position: 'relative', left: snap(x), top: snap(y) })
+    }
   })
-  return { metrics, shot }
+  // Full-page capture paints offscreen tiles and nested modal frames. Wait
+  // for each host to produce two identical frames independently. Never use
+  // the other host as a retry target or relax the byte-for-byte comparison.
+  const options = { fullPage: true, caret: 'hide' }
+  let previous = await page.screenshot(options)
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done())))
+    const shot = await page.screenshot(options)
+    if (previous.equals(shot)) {
+      writeFileSync(join(output, key + '-' + host + '.png'), shot)
+      return { metrics, shot }
+    }
+    previous = shot
+  }
+  throw Error(key + ' unstable on ' + host)
 }
 async function compare(engine, studio, app, report) {
   const browser = await engine.launch({
@@ -206,15 +225,15 @@ async function compare(engine, studio, app, report) {
         viewport: { width, height: 900 },
         hasTouch: width < 600,
       })
-      const [a, b, left, right] = await Promise.all(Array.from({ length: 4 }, () => context.newPage()))
+      const [a, b, atlas] = await Promise.all(Array.from({ length: 3 }, () => context.newPage()))
       const errors = []
-      for (const p of [a, b, left, right]) {
+      for (const p of [a, b, atlas]) {
         p.setDefaultTimeout(7000)
         p.on('pageerror', (e) => errors.push(e.message))
       }
       await a.goto(studio + '#studio')
       for (const colorScheme of ['light', 'dark']) {
-        for (const p of [a, b, left, right]) await p.emulateMedia({ colorScheme })
+        for (const p of [a, b, atlas]) await p.emulateMedia({ colorScheme })
         for (const [i, name] of names.entries()) {
           const key = [engine.name(), width, colorScheme, i].join('-')
           await select(a, name)
@@ -301,10 +320,10 @@ async function compare(engine, studio, app, report) {
           assert.deepEqual(styles[0], styles[1])
           report.push({ key, name, samples, equal: shots[0].equals(shots[1]) })
           const sheet = key + '-atlas'
-          const [first, second] = await Promise.all([
-            capture(left, studio + 'atlas.html?atlas=' + i, sheet, 'studio'),
-            capture(right, app + '?atlas=' + i, sheet, 'consumer'),
-          ])
+          // Keep the same rendering surface for both full-page captures.
+          // Navigation replaces the document and the two origins stay isolated.
+          const first = await capture(atlas, studio + 'atlas.html?atlas=' + i, sheet, 'studio')
+          const second = await capture(atlas, app + '?atlas=' + i, sheet, 'consumer')
           assert.deepEqual(first.metrics, second.metrics, sheet)
           assert.deepEqual([...samples, ...Object.keys(first.metrics)].sort(), [...inventory].sort())
           const equal = first.shot.equals(second.shot)

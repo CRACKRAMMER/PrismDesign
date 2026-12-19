@@ -2,7 +2,15 @@ import { InternalButton as Button } from './button'
 import { styled, type Part } from './appearance'
 import { InlineAction } from './inline-action'
 import { useMessages } from './locale'
-import { useState, createContext, useContext, useRef, type ReactNode, type ComponentProps } from 'react'
+import {
+  useLayoutEffect,
+  useState,
+  createContext,
+  useContext,
+  useRef,
+  type ReactNode,
+  type ComponentProps,
+} from 'react'
 import { useDialog, type DialogState } from '@crackrammer/prism-design-headless'
 import css from './ui.module.css'
 type Slot = { children?: ReactNode }
@@ -27,11 +35,31 @@ function Content({
       {...rest}
       {...skin}
       {...c.dialogProps}
+      onSubmit={(event) => {
+        rest.onSubmit?.(event)
+        c.dialogProps.onSubmit(event)
+      }}
+      onCancel={(event) => {
+        if (event.target !== event.currentTarget) return
+        rest.onCancel?.(event)
+        if (!event.defaultPrevented) c.dialogProps.onCancel(event)
+      }}
+      onClose={(event) => {
+        if (event.target !== event.currentTarget) return
+        c.dialogProps.onClose(event)
+        if (!event.currentTarget.open) rest.onClose?.(event)
+      }}
       className={css.dialog + ' ' + (rest.className ?? '')}
       data-placement={placement}
-      aria-labelledby={rest['aria-label'] ? undefined : c.id + '-title'}
+      aria-labelledby={rest['aria-labelledby'] ?? (rest['aria-label'] ? undefined : c.id + '-title')}
       onClick={(e) => {
-        if (e.currentTarget !== e.target) return
+        rest.onClick?.(e)
+        if (
+          e.defaultPrevented ||
+          e.currentTarget !== e.target ||
+          (e.detail === 0 && !e.clientX && !e.clientY)
+        )
+          return
         const r = e.currentTarget.getBoundingClientRect()
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
           c.change(false, 'outside')
@@ -184,26 +212,43 @@ function Confirm({
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
   const locked = useRef(false)
+  const session = useRef(0)
+  useLayoutEffect(() => {
+    locked.current = false
+    setFailed(false)
+    setPending(false)
+    return () => {
+      session.current++
+    }
+  }, [p.open])
   const loading = pending || busy
   async function submit() {
     if (locked.current || busy) return
+    const ticket = session.current
     locked.current = true
     setFailed(false)
     setPending(true)
     try {
       await onConfirm()
     } catch (error) {
+      if (ticket !== session.current) return
       setFailed(true)
       onConfirmError?.(error)
     } finally {
-      locked.current = false
-      setPending(false)
+      if (ticket === session.current) {
+        locked.current = false
+        setPending(false)
+      }
     }
   }
   return (
     <Quick
       skin={skin}
       {...p}
+      onOpenChange={(next, info) => {
+        if (p.open === undefined && !next) setFailed(false)
+        p.onOpenChange?.(next, info)
+      }}
       beforeClose={(reason) => (locked.current || busy ? false : (beforeClose?.(reason) ?? true))}
       footer={
         <>

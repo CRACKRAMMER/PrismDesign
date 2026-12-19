@@ -17,7 +17,8 @@ function Canvas({
           return q.default.toCanvas(canvas.current, value, { width: size, margin: 2 })
       })
       .catch(() => {
-        if (active && canvas.current) canvas.current.width = 0
+        if (active && canvas.current)
+          canvas.current.getContext('2d')?.clearRect(0, 0, canvas.current.width, canvas.current.height)
       })
     return () => {
       active = false

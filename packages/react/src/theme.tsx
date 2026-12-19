@@ -43,7 +43,12 @@ export type PreferenceStore = {
   read(): unknown | Promise<unknown>
   write(p: Preference): void | Promise<void>
 }
-export const browserStore = (key = 'pd-preferences'): PreferenceStore => ({
+// Built-in adapters for the same storage key are interchangeable even when
+// constructed during render. Custom adapters retain their identity semantics.
+const storageId = Symbol('storageId')
+type KeyedStore = PreferenceStore & { [storageId]?: string }
+export const browserStore = (key = 'pd-preferences'): KeyedStore => ({
+  [storageId]: 'local:' + key,
   read: () => JSON.parse(localStorage.getItem(key) ?? 'null'),
   write: (p) => localStorage.setItem(key, JSON.stringify(p)),
 })
@@ -59,9 +64,10 @@ export function readPreferencesCookie(header: string, key = 'pd-preferences') {
     return undefined
   }
 }
-export function cookieStore(key = 'pd-preferences'): PreferenceStore {
+export function cookieStore(key = 'pd-preferences'): KeyedStore {
   if (!/^[a-zA-Z0-9_-]+$/.test(key)) throw Error('Invalid preference key')
   return {
+    [storageId]: 'cookie:' + key,
     read: () => readPreferencesCookie(document.cookie, key),
     write: (value) => {
       document.cookie =
@@ -80,27 +86,49 @@ export function usePreferences(
   allow?: readonly (keyof Preference)[],
 ) {
   const allowed = allow?.join(',')
+  const identity = (store as KeyedStore | undefined)?.[storageId] ?? store
+  function retain(current: Preference, next: Preference) {
+    return current.mode === next.mode &&
+      current.accent === next.accent &&
+      current.fontSize === next.fontSize &&
+      current.density === next.density &&
+      current.motion === next.motion
+      ? current
+      : next
+  }
   const [value, set] = useState(() => preferences(initial)),
     [error, setError] = useState<unknown>(),
     generation = useRef(0),
     queue = useRef(Promise.resolve())
   useEffect(() => {
-    set((current) => preferences(current, initial, allow))
+    const current = ++generation.current
+    queue.current = Promise.resolve()
+    setError(undefined)
+    set((prev) => retain(prev, preferences(initial, initial, allow)))
     if (!store) return
-    const current = generation.current
     let cancelled = false
     Promise.resolve()
       .then(() => store.read())
       .then((v) => {
-        if (!cancelled && generation.current === current && v) set(preferences(v, initial, allow))
+        if (cancelled || generation.current !== current) return
+        setError(undefined)
+        set((prev) => retain(prev, preferences(v ?? initial, initial, allow)))
       })
       .catch((e) => {
-        if (!cancelled) setError(e)
+        if (!cancelled && generation.current === current)
+          setError((prev: unknown) =>
+            prev instanceof Error &&
+            e instanceof Error &&
+            prev.name === e.name &&
+            prev.message === e.message
+              ? prev
+              : e,
+          )
       })
     return () => {
       cancelled = true
     }
-  }, [store, allowed])
+  }, [identity, allowed])
   async function update(next: Preference) {
     const id = ++generation.current
     setError(undefined)
@@ -112,6 +140,7 @@ export function usePreferences(
         .catch((e) => {
           if (generation.current === id) setError(e)
         })
+    await queue.current
   }
   return { value, update, error }
 }

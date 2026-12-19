@@ -7,6 +7,7 @@ import {
   type ReactNode,
   type Key,
 } from 'react'
+import { flushSync } from 'react-dom'
 import { useAppearance, type Appearance } from './appearance'
 import { useMessages } from './locale'
 import { InternalEmpty } from './basic'
@@ -25,6 +26,8 @@ export type VirtualListProps<T> = Omit<ComponentProps<'div'>, 'children' | 'ref'
     overscan?: number
     empty?: ReactNode
     footer?: ReactNode
+    /** Pin new messages only while the reader is at the bottom. */
+    followOutput?: boolean
   }
 function rowAt(offsets: number[], y: number) {
   let lo = 0,
@@ -46,17 +49,27 @@ export function VirtualList<T>({
   overscan = 3,
   empty,
   footer,
+  followOutput = false,
   ...props
 }: VirtualListProps<T>) {
   const { attrs, rest } = useAppearance('VirtualList', props)
   const t = useMessages()
   const ref = useRef<HTMLDivElement>(null)
-  const [top, setTop] = useState(0)
   const view = Number.isFinite(height) && height > 0 ? height : 280
   const pad = Number.isFinite(overscan) ? Math.max(0, Math.floor(overscan)) : 3
   const [sizes, setSizes] = useState(() => new Map<Key, number>())
-  const keys = useMemo(() => (measure ? items.map(itemKey) : null), [measure, items, itemKey])
-  const offsets = useMemo(() => {
+  // A new inline key function does not invalidate measurements if its keys are unchanged.
+  const computed = useMemo(() => (measure ? items.map(itemKey) : null), [items, itemKey, measure])
+  const [committed, setAnchor] = useState<ReturnType<typeof position> | null>(null)
+  const cached: Key[] | null = committed?.keys ?? null
+  const keys: Key[] | null =
+    computed &&
+    cached &&
+    computed.length === cached.length &&
+    computed.every((key, i) => key === cached[i])
+      ? cached
+      : computed
+  const offsets: number[] = useMemo(() => {
     const positions = [0]
     items.forEach((item, i) => {
       const size = typeof itemHeight === 'function' ? itemHeight(item, i) : itemHeight
@@ -67,12 +80,34 @@ export function VirtualList<T>({
     return positions
   }, [items, itemHeight, keys, sizes])
   const count = items.length
+  // Choose the next window from the last committed key *before* React reconciles
+  // the rows. Correcting scrollTop alone after a prepend would remount focused rows.
+  function position(top: number, maxTop: number) {
+    return { top, maxTop, items, itemKey, offsets, keys, view }
+  }
+  const estimate = Math.max(0, offsets[count] - view)
+  const anchor = committed ?? position(followOutput ? estimate : 0, estimate)
+  const changed = anchor.offsets !== offsets || view !== anchor.view
+  // Render a provisional window from committed data only. Resolve any scroll
+  // that arrived before the browser dispatched its event in the layout phase.
+  function translate(live: number, maxTop: number) {
+    if (followOutput && live >= anchor.maxTop - 1) return maxTop
+    if (!anchor.items.length) return live
+    const prior = Math.min(anchor.items.length - 1, rowAt(anchor.offsets, live))
+    const key = anchor.itemKey(anchor.items[prior], prior)
+    const index = items.findIndex((item, i) => itemKey(item, i) === key)
+    if (index < 0) return live
+    const delta = live - anchor.offsets[prior]
+    return offsets[index] + Math.min(delta, Math.max(0, offsets[index + 1] - offsets[index] - 1))
+  }
+  const top = changed ? translate(anchor.top, estimate) : anchor.top
   const y = Math.max(0, Math.min(top, offsets[count] - 1))
   const visible = rowAt(offsets, y)
   const start = Math.max(0, visible - pad)
   const end = Math.min(count, rowAt(offsets, y + view) + pad + 1)
   const rows = useRef<HTMLDivElement>(null)
   const width = useRef(0)
+  const measuring = useRef(false)
   useLayoutEffect(() => {
     if (!keys || !rows.current) {
       if (sizes.size) setSizes(new Map())
@@ -86,16 +121,36 @@ export function VirtualList<T>({
       width.current = viewport.clientWidth
       const changes = nodes.map((node, i) => [keys[start + i], node.offsetHeight] as const)
       if (!reset && !changes.some(([key, h]) => h > 0 && sizes.get(key) !== h)) return
-      const next = reset ? new Map<Key, number>() : new Map(sizes)
+      // Retain offscreen estimates until each row is measured at the new width.
+      const next = new Map(sizes)
       for (const [key, h] of changes) if (h > 0) next.set(key, h)
-      setSizes(next)
+      // An already visible row can reflow above the anchor. Commit its new
+      // offset before paint, without forcing a synchronous initial measurement.
+      if (changes.some(([key, h]) => sizes.has(key) && sizes.get(key) !== h && h > 0)) {
+        measuring.current = true
+        try {
+          flushSync(() => setSizes(next))
+        } finally {
+          measuring.current = false
+        }
+      } else setSizes(next)
     }
     // ResizeObserver delivers the initial measurement as well. Avoid a chain
     // of synchronous layout updates when the estimate greatly exceeds reality.
-    const observer = new ResizeObserver(update)
-    observer.observe(viewport)
-    for (const node of nodes) observer.observe(node)
-    return () => observer.disconnect()
+    const observer = new viewport.ownerDocument.defaultView!.ResizeObserver(update)
+    const observe = () => {
+      observer.observe(viewport)
+      for (const node of nodes) observer.observe(node)
+    }
+    // Re-observing the same nodes inside a synchronous ResizeObserver delivery
+    // schedules another notification at the same depth, which WebKit rejects.
+    const win = viewport.ownerDocument.defaultView!
+    const frame = measuring.current ? win.requestAnimationFrame(observe) : undefined
+    if (frame === undefined) observe()
+    return () => {
+      if (frame !== undefined) win.cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
   }, [keys, sizes, start, end])
   useLayoutEffect(() => {
     if (!keys) return
@@ -107,30 +162,21 @@ export function VirtualList<T>({
       return prev
     })
   }, [keys])
-  // Keep the first visible key in place when earlier history is inserted.
-  const anchor = useRef<{ key: Key; offsets: number[]; delta: number } | null>(null)
   useLayoutEffect(() => {
-    const old = anchor.current
     const viewport = ref.current!
-    let next = viewport.scrollTop
-    if (old && count && old.offsets !== offsets) {
-      const index = items.findIndex((v, i) => itemKey(v, i) === old.key)
-      if (index >= 0)
-        next = Math.max(
-          0,
-          Math.min(
-            offsets[index] +
-              (measure ? Math.min(old.delta, offsets[index + 1] - offsets[index] - 1) : old.delta),
-            viewport.scrollHeight - viewport.clientHeight,
-          ),
-        )
-    }
-    const index = Math.min(count - 1, rowAt(offsets, next))
-    anchor.current = count
-      ? { key: itemKey(items[index], index), offsets, delta: next - offsets[index] }
-      : null
-    if (viewport.scrollTop !== next) viewport.scrollTop = next
-    if (viewport.scrollTop !== top) setTop(viewport.scrollTop)
+    const maxTop = Math.max(0, viewport.scrollHeight - viewport.clientHeight)
+    const live = viewport.scrollTop
+    const clamped = Math.min(anchor.top, maxTop)
+    const origin = Math.abs(live - clamped) < 1 ? anchor.top : live
+    const target =
+      !committed && followOutput
+        ? maxTop
+        : changed || maxTop !== anchor.maxTop
+          ? translate(origin, maxTop)
+          : live
+    if (Math.abs(target - live) >= 0.5) viewport.scrollTop = target
+    if (!committed || changed || viewport.scrollTop !== anchor.top || maxTop !== anchor.maxTop)
+      setAnchor(position(viewport.scrollTop, maxTop))
   })
   return (
     <div {...rest} {...attrs}>
@@ -142,7 +188,13 @@ export function VirtualList<T>({
         aria-label={rest['aria-label'] ?? t.list}
         tabIndex={count ? 0 : undefined}
         style={{ height: view }}
-        onScroll={(e) => setTop(e.currentTarget.scrollTop)}
+        onScroll={(e) => {
+          const next = e.currentTarget.scrollTop
+          if (next !== anchor.top)
+            setAnchor(
+              position(next, Math.max(0, e.currentTarget.scrollHeight - e.currentTarget.clientHeight)),
+            )
+        }}
       >
         <div role="list" aria-label={rest['aria-label']}>
           {count ? (

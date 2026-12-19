@@ -127,7 +127,7 @@ export function Filters() {
 
 字段标签使用 Form.Item，密码输入使用 Input type="password"，拖入文件使用 Upload drop。DatePicker showTime 组合日期与时间，DatePicker.Range 与 TimePicker.Range 提供区间。Dropdown 支持 triggerMode="contextMenu"，ScrollArea 支持 onRefresh。[查看完整示例](https://projects.crackrammer.com/prism-design/#components/Dialog/confirm)。
 
-## preview.8 接入选项
+## 接入选项
 
 - `<Input type="password" visibilityToggle={false} />` 不增加密码包装层或按钮。默认开启。关闭时恢复掩码，清空按钮和前后缀由各自的属性控制。Input、Checkbox、Slider 支持 `nativeAppearance`，可撤销控件自身的样式层，保留项目覆盖。系统外观可能随平台变化。
 - Popover、Dropdown、FloatingPanel、Select.List 的 `align` 默认为 `start`。传入 `end` 可在 LTR 靠右、RTL 靠左。直接使用定位 hook 时第七个参数为 align。底部面板仍按视口定位。

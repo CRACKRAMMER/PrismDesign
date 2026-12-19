@@ -1,5 +1,6 @@
 import { styled, type Part } from './appearance'
 export { DatePicker, TimePicker, ColorPicker } from './pickers'
+import { Checkbox } from './checkbox'
 import { InlineAction } from './inline-action'
 import { useMessages } from './locale'
 import { diffColumns } from './line-diff'
@@ -34,6 +35,9 @@ function Typography({
 function Flex({
   skin,
   vertical = false,
+  compact = false,
+  separator,
+  children,
   align,
   justify,
   wrap = false,
@@ -44,6 +48,8 @@ function Flex({
 }: Div &
   Part & {
     vertical?: boolean
+    compact?: boolean
+    separator?: R.ReactNode
     align?: R.CSSProperties['alignItems']
     justify?: R.CSSProperties['justifyContent']
     wrap?: boolean
@@ -53,6 +59,7 @@ function Flex({
     <div
       {...skin}
       {...p}
+      data-compact={compact ? (vertical ? 'vertical' : 'horizontal') : undefined}
       className={[s.flex, className].filter(Boolean).join(' ')}
       style={{
         display: 'flex',
@@ -61,9 +68,24 @@ function Flex({
         alignItems: align,
         justifyContent: justify,
         gap,
+        ...skin?.style,
         ...style,
+        ...(compact && { gap: 0, rowGap: 0, columnGap: 0 }),
       }}
-    />
+    >
+      {separator == null || compact
+        ? children
+        : R.Children.toArray(children).map((child, i) => (
+            <R.Fragment key={R.isValidElement(child) ? (child.key ?? i) : i}>
+              {i > 0 && (
+                <span data-slot="separator" aria-hidden="true">
+                  {separator}
+                </span>
+              )}
+              {child}
+            </R.Fragment>
+          ))}
+    </div>
   )
 }
 function Container({
@@ -260,15 +282,15 @@ function Avatar({
       src={src}
       width={size}
       height={size}
-      style={{ objectFit: 'cover' }}
       {...p}
+      style={{ objectFit: 'cover', ...skin?.style, ...p.style }}
     />
   ) : (
     <span
       {...skin}
       className={s.tag}
       aria-label={alt}
-      style={{ height: size, minWidth: size, justifyContent: 'center' }}
+      style={{ height: size, minWidth: size, justifyContent: 'center', ...skin?.style, ...p.style }}
     >
       {alt.slice(0, 2)}
     </span>
@@ -296,7 +318,7 @@ function Tag({
   )
 }
 const Image = ({ skin, ...p }: R.ComponentProps<'img'> & { alt: string } & Part) => (
-  <img {...skin} loading="lazy" style={{ maxWidth: '100%' }} {...p} />
+  <img {...skin} loading="lazy" {...p} style={{ maxWidth: '100%', ...skin?.style, ...p.style }} />
 )
 const Spinner = ({ skin, label }: { label?: string } & Part) => {
   const t = useMessages()
@@ -366,14 +388,111 @@ function Empty({
   )
 }
 export type ValidationErrors = Record<string, string>
+type Rule = (data: FormData) => string | undefined | Promise<string | undefined>
 type FormBaseProps = R.ComponentProps<'form'> & {
+  rules?: Record<string, Rule>
+  validateOn?: 'change' | 'submit'
+  scrollToError?: boolean
+  onValuesChange?: (data: FormData, field: string) => void
   validate?: (data: FormData) => ValidationErrors | Promise<ValidationErrors>
   onValid?: (data: FormData) => void | Promise<void>
 }
+type Listener = (data: FormData) => void
+const Values = R.createContext<((listener: Listener) => () => void) | null>(null)
+function Watch({ children }: { children: (values: FormData) => R.ReactNode }) {
+  const subscribe = R.useContext(Values)
+  const [data, record] = R.useState<FormData | null>(null)
+  R.useLayoutEffect(() => subscribe?.(record), [subscribe])
+  return data ? <>{children(data)}</> : null
+}
+type ListFields = { key: number; name: string; index: number }
+function FormList({
+  name,
+  initialCount = 1,
+  children,
+}: {
+  name: string
+  initialCount?: number
+  children: (
+    fields: ListFields[],
+    actions: {
+      add: () => void
+      remove: (index: number) => void
+      move: (from: number, to: number) => void
+    },
+  ) => R.ReactNode
+}) {
+  const initial = () =>
+    Array.from(
+      { length: Number.isFinite(initialCount) ? Math.max(0, Math.floor(initialCount)) : 0 },
+      (_, i) => i,
+    )
+  const [keys, setKeys] = R.useState(initial)
+  const next = R.useRef(keys.length)
+  const marker = R.useRef<HTMLSpanElement>(null)
+  R.useLayoutEffect(() => {
+    const form = marker.current?.closest('form')
+    const reset = () => {
+      const ids = initial()
+      next.current = ids.length
+      setKeys(ids)
+    }
+    form?.addEventListener('reset', reset)
+    return () => form?.removeEventListener('reset', reset)
+  }, [initialCount])
+  const refresh = R.useContext(Refresh)
+  const previous = R.useRef(keys)
+  R.useLayoutEffect(() => {
+    if (previous.current !== keys) refresh?.(name)
+    previous.current = keys
+  }, [keys, refresh, name])
+  return (
+    <>
+      <span ref={marker} hidden />
+      {children(
+        keys.map((key, index) => ({ key, index, name: name + '[' + index + ']' })),
+        {
+          add: () => {
+            const key = next.current++
+            setKeys((prev) => [...prev, key])
+          },
+          remove: (i) =>
+            setKeys((prev) =>
+              Number.isInteger(i) && i >= 0 && i < prev.length
+                ? prev.filter((_, index) => index !== i)
+                : prev,
+            ),
+          move: (from, to) =>
+            setKeys((prev) => {
+              if (
+                !Number.isInteger(from) ||
+                !Number.isInteger(to) ||
+                from === to ||
+                from < 0 ||
+                to < 0 ||
+                from >= prev.length ||
+                to >= prev.length
+              )
+                return prev
+              const copy = prev.slice()
+              copy.splice(to, 0, ...copy.splice(from, 1))
+              return copy
+            }),
+        },
+      )}
+    </>
+  )
+}
+const Refresh = R.createContext<((name: string) => void) | null>(null)
 const Errors = R.createContext<ValidationErrors>({})
 function Form({
   skin,
   validate,
+  rules,
+  validateOn = 'submit',
+  scrollToError = true,
+  onValuesChange,
+  ref,
   onValid,
   onSubmit,
   onChange,
@@ -383,46 +502,118 @@ function Form({
 }: FormBaseProps & Part) {
   const [errors, set] = R.useState<ValidationErrors>({})
   const version = R.useRef(0)
-  function clear() {
+  const node = R.useRef<HTMLFormElement>(null)
+  R.useImperativeHandle(ref, () => node.current!, [])
+  const listeners = R.useRef(new Set<Listener>())
+  const subscribe = R.useCallback((listener: Listener) => {
+    listeners.current.add(listener)
+    const form = node.current
+    if (form) listener(new form.ownerDocument.defaultView!.FormData(form))
+    return () => {
+      listeners.current.delete(listener)
+    }
+  }, [])
+  function record(data: FormData) {
+    for (const listener of listeners.current) listener(data)
+  }
+  const refresh = (name?: string) => {
+    const form = node.current
+    if (!form) return
+    const data = new form.ownerDocument.defaultView!.FormData(form)
+    record(data)
+    if (name && validateOn === 'change') return void run(form, data, false)
     version.current++
-    set({})
+    set((old) => {
+      if (!Object.keys(old).length) return old
+      if (!name) return {}
+      return Object.fromEntries(
+        Object.entries(old).filter(([key]) => key !== name && !key.startsWith(name + '[')),
+      )
+    })
+  }
+  R.useLayoutEffect(() => {
+    refresh()
+  }, [])
+  async function run(form: HTMLFormElement, data: FormData, submit: boolean) {
+    const ticket = ++version.current
+    try {
+      const results = await Promise.all(
+        Object.entries(rules ?? {}).map(async ([name, rule]) => [name, await rule(data)] as const),
+      )
+      const custom = await validate?.(data)
+      if (ticket !== version.current || !form.isConnected) return
+      const errors = Object.fromEntries(
+        [...results, ...Object.entries(custom ?? {})].filter(([, msg]) => msg?.trim()),
+      ) as ValidationErrors
+      set(errors)
+      if (!submit) return
+      if (!Object.keys(errors).length) await onValid?.(data)
+      else {
+        const input = Array.from(form.elements).find(
+          (el) =>
+            Object.hasOwn(errors, el.getAttribute('name') ?? '') &&
+            el.matches(
+              'input:not([type=hidden]):enabled,select:enabled,textarea:enabled,button:enabled',
+            ),
+        ) as HTMLElement | undefined
+        input?.focus({ preventScroll: true })
+        if (scrollToError) input?.scrollIntoView({ block: 'nearest' })
+      }
+    } catch (err) {
+      if (version.current === ticket) set({ _form: String(err) })
+    }
   }
   return (
     <form
       {...skin}
       {...p}
+      ref={node}
       className={[s.stack, p.className].filter(Boolean).join(' ')}
       onReset={(e) => {
-        clear()
         onReset?.(e)
-      }}
-      onChange={(e) => {
-        clear()
-        onChange?.(e)
-      }}
-      onSubmit={async (e) => {
-        onSubmit?.(e)
-        if (e.defaultPrevented || (!validate && !onValid)) return
-        e.preventDefault()
-        const form = e.currentTarget,
-          data = new FormData(form),
-          v = ++version.current
-        try {
-          const result = (await validate?.(data)) ?? {}
-          if (version.current !== v || !form.isConnected) return
-          set(result)
-          const name = Object.keys(result)[0]
-          if (!name) await onValid?.(data)
-          else {
-            const input = form.elements.namedItem(name)
-            if (input instanceof HTMLElement) input.focus()
-          }
-        } catch (err) {
-          if (version.current === v) set({ _form: String(err) })
+        if (!e.defaultPrevented) {
+          version.current++
+          queueMicrotask(refresh)
         }
       }}
+      onChange={(e) => {
+        onChange?.(e)
+        const form = e.currentTarget
+        if (
+          !listeners.current.size &&
+          !onValuesChange &&
+          validateOn !== 'change' &&
+          !rules &&
+          !validate &&
+          !onValid
+        )
+          return
+        const data = new form.ownerDocument.defaultView!.FormData(form)
+        record(data)
+        onValuesChange?.(data, (e.target as Element).getAttribute('name') ?? '')
+        if (validateOn === 'change') void run(form, data, false)
+        else {
+          version.current++
+          if (Object.keys(errors).length) set({})
+        }
+      }}
+      onSubmit={(e) => {
+        onSubmit?.(e)
+        if (e.defaultPrevented || (!rules && !validate && !onValid)) return
+        e.preventDefault()
+        const form = e.currentTarget
+        return run(
+          form,
+          new form.ownerDocument.defaultView!.FormData(form, (e.nativeEvent as SubmitEvent).submitter),
+          true,
+        )
+      }}
     >
-      <Errors.Provider value={errors}>{children}</Errors.Provider>
+      <Refresh.Provider value={refresh}>
+        <Values.Provider value={subscribe}>
+          <Errors.Provider value={errors}>{children}</Errors.Provider>
+        </Values.Provider>
+      </Refresh.Provider>
       {errors._form && <div role="alert">{errors._form}</div>}
     </form>
   )
@@ -431,14 +622,16 @@ function Field({ label, error, children }: Label & R.PropsWithChildren<{ error?:
   const fallback = R.useId(),
     errors = R.useContext(Errors)
   const input = R.isValidElement<Entry>(children) ? children : null
+  const group = input?.type === Checkbox.Group
   const id = input?.props.id ?? fallback
   const reason = error ?? (input?.props.name ? errors[input.props.name] : undefined)
   return (
     <div data-slot="form-item" className={s.stack}>
-      <label htmlFor={id}>{label}</label>
+      {group ? <span id={id + '-label'}>{label}</span> : <label htmlFor={id}>{label}</label>}
       {input
         ? R.cloneElement(input, {
             id,
+            ...(group ? { 'aria-labelledby': input.props['aria-labelledby'] ?? id + '-label' } : {}),
             'aria-invalid': !!reason,
             'aria-describedby':
               [input.props['aria-describedby'], reason && id + '-error'].filter(Boolean).join(' ') ||
@@ -549,7 +742,7 @@ const StyledImage = styled('Image', Image)
 const StyledSpinner = styled('Spinner', Spinner)
 const StyledProgress = styled('Progress', Progress)
 const StyledEmpty = styled('Empty', Empty)
-const StyledForm = Object.assign(styled('Form', Form), { Item: Field })
+const StyledForm = Object.assign(styled('Form', Form), { Item: Field, Watch, List: FormList })
 const StyledRating = styled('Rating', Rating)
 const StyledBreadcrumb = styled('Breadcrumb', Breadcrumb)
 const StyledCollapse = styled('Collapse', Collapse)

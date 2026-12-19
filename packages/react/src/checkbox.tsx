@@ -14,7 +14,16 @@ function check(type: string, role?: string) {
     ...p
   }: CheckProps & { indeterminate?: boolean }) {
     const field = R.useRef<HTMLInputElement>(null)
-    R.useImperativeHandle(ref, () => field.current!, [])
+    // Changing the wrapper replaces the native node, including its uncontrolled state.
+    const previous = R.useRef<boolean | undefined>(undefined)
+    R.useLayoutEffect(() => {
+      const el = field.current!
+      if (previous.current !== undefined && p.checked == null) el.checked = previous.current
+      return () => {
+        previous.current = el.checked
+      }
+    }, [wrapLabel])
+    R.useImperativeHandle(ref, () => field.current!, [wrapLabel])
     R.useLayoutEffect(() => {
       if (field.current && type === 'checkbox' && !role) field.current.indeterminate = !!indeterminate
     })
@@ -52,7 +61,89 @@ export function Switch(p: ChoiceProps & Appearance<'Switch'>) {
 
 export type CheckboxProps = Omit<CheckProps, 'size' | 'color' | 'type'> &
   Appearance<'Checkbox'> & { indeterminate?: boolean; nativeAppearance?: boolean }
-export function Checkbox({ nativeAppearance, ...p }: CheckboxProps) {
+function SingleCheckbox({ nativeAppearance, ...p }: CheckboxProps) {
   const { attrs, rest } = useAppearance('Checkbox', p)
   return <InternalCheckbox {...rest} {...attrs} data-native-appearance={nativeAppearance || undefined} />
 }
+
+function Group({
+  options,
+  value,
+  defaultValue = [],
+  onChange,
+  name,
+  disabled,
+  vertical,
+  selectAll,
+  ...rest
+}: Omit<R.ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
+  options: readonly { value: string; label: R.ReactNode; disabled?: boolean }[]
+  name?: string
+  value?: readonly string[]
+  defaultValue?: readonly string[]
+  onChange?: (value: string[]) => void
+  disabled?: boolean
+  vertical?: boolean
+  selectAll?: R.ReactNode
+}) {
+  const [local, set] = R.useState(defaultValue)
+  const selected = new Set(value ?? local)
+  const enabled = options.filter((o) => !o.disabled)
+  const count = enabled.filter((o) => selected.has(o.value)).length
+  const root = R.useRef<HTMLDivElement>(null)
+  R.useImperativeHandle(rest.ref, () => root.current!, [])
+  const initial = R.useRef(defaultValue)
+  R.useLayoutEffect(() => {
+    initial.current = defaultValue
+  }, [defaultValue])
+  R.useEffect(() => {
+    const form = root.current?.closest('form')
+    const reset = () => set([...initial.current])
+    form?.addEventListener('reset', reset)
+    return () => form?.removeEventListener('reset', reset)
+  }, [])
+  function toggle(items: typeof options, checked: boolean) {
+    const next = new Set(selected)
+    for (const item of items)
+      if (checked) next.add(item.value)
+      else next.delete(item.value)
+    if (value === undefined) set([...next])
+    onChange?.([...next])
+  }
+  return (
+    <div
+      role="group"
+      {...rest}
+      ref={root}
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 'var(--pd-gap,12px)',
+        flexDirection: vertical ? 'column' : 'row',
+        ...rest.style,
+      }}
+    >
+      {selectAll != null && (
+        <InternalCheckbox
+          label={selectAll}
+          disabled={disabled || !enabled.length}
+          checked={count > 0 && count === enabled.length}
+          indeterminate={count > 0 && count < enabled.length}
+          onChange={(e) => toggle(enabled, e.target.checked)}
+        />
+      )}
+      {options.map((o) => (
+        <InternalCheckbox
+          key={o.value}
+          name={name}
+          value={o.value}
+          label={o.label}
+          disabled={disabled || o.disabled}
+          checked={selected.has(o.value)}
+          onChange={(e) => toggle([o], e.target.checked)}
+        />
+      ))}
+    </div>
+  )
+}
+export const Checkbox = Object.assign(SingleCheckbox, { Group })

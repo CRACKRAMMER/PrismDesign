@@ -18,6 +18,7 @@ export function useShortcuts(bindings: Readonly<Record<string, () => void>>) {
       if (
         event.defaultPrevented ||
         event.nativeEvent.isComposing ||
+        event.nativeEvent.keyCode === 229 ||
         target.isContentEditable ||
         target.closest('input,textarea,select,[role=textbox]')
       )

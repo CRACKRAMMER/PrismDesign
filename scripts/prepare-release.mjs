@@ -12,14 +12,14 @@ import {
   copyFileSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { verifyPreview } from './verify-preview.mjs'
+import { verifyCandidate } from './verify-candidate.mjs'
 import './releases.mjs'
 
 const read = (path) => readFileSync(path, 'utf8')
 const { version } = JSON.parse(read('packages/react/package.json'))
-assert.match(version, /^\d+\.\d+\.\d+-preview\.\d+$/)
+assert.match(version, /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/)
 const license = read('LICENSE')
-const candidates = resolve('.artifacts', 'previews')
+const candidates = resolve('.artifacts', 'releases')
 mkdirSync(candidates, { recursive: true })
 const dir = mkdtempSync(join(candidates, '.stage-'))
 const sha = (data, algo = 'sha256', encoding = 'hex') => createHash(algo).update(data).digest(encoding)
@@ -34,7 +34,7 @@ function inspect(file) {
   assert.equal(manifest.license, 'MIT', name)
   assert.equal(extract('LICENSE'), license, name)
   assert.equal(publishConfig.access, 'public', name)
-  assert.equal(publishConfig.tag, 'preview', name)
+  assert.equal(publishConfig.tag, 'latest', name)
   assert.ok(!manifest.private && !JSON.stringify(manifest).includes('workspace:'), name)
   for (const [id, range] of Object.entries(dependencies))
     if (id.startsWith('@crackrammer/prism-design-')) assert.equal(range, version, id)
@@ -42,12 +42,23 @@ function inspect(file) {
   for (const f of files) {
     assert.ok(!/(^|\/)(node_modules|\.env[^/]*|\.git|\.npmrc|target|\.prism|\.\.)($|\/)/.test(f), f)
   }
-  for (const entry of Object.values({ ...manifest.exports, ...manifest.bin })) {
-    for (const target of typeof entry === 'string' ? [entry] : Object.values(entry)) {
-      if (!target.includes('*'))
-        assert.ok(files.has('package/' + target.replace(/^\.\//, '')), name + ' ' + target)
+  function checkTargets(entry) {
+    if (entry == null) return
+    if (typeof entry !== 'string') {
+      for (const value of Object.values(entry)) checkTargets(value)
+      return
     }
+    const path = 'package/' + entry.replace(/^\.\//, '')
+    const [start, end] = path.split('*')
+    assert.ok(
+      end === undefined
+        ? files.has(path)
+        : [...files].some((f) => f.startsWith(start) && f.endsWith(end)),
+      name + ' ' + entry,
+    )
   }
+  checkTargets(manifest.exports)
+  checkTargets(manifest.bin)
   if (['@crackrammer/prism-design-cli', '@crackrammer/prism-design-react'].includes(name))
     assert.ok(files.has('package/README.md'), name)
   if (name === '@crackrammer/prism-design-cli') {
@@ -82,13 +93,13 @@ try {
     return { name, version, file, integrity, sha256, requires }
   })
   console.log('Inspected ' + archives.length + ' candidate packages for ' + version)
-  await verifyPreview(archives, version)
+  await verifyCandidate(archives, version)
   for (const asset of ['LICENSE', 'THIRD_PARTY.md']) copyFileSync(asset, join(dir, asset))
   copyFileSync('apps/docs/src/integration.tsx', join(dir, 'integration.tsx'))
   copyFileSync('releases/' + version + '.md', join(dir, 'RELEASE.md'))
   writeFileSync(
     join(dir, 'manifest.json'),
-    JSON.stringify({ version, tag: 'preview', packages }, null, 2) + '\n',
+    JSON.stringify({ version, tag: 'latest', packages }, null, 2) + '\n',
   )
   const files = readdirSync(dir).sort()
   const bundle = 'prism-design-' + version + '.tar.gz'
@@ -101,9 +112,17 @@ try {
   const sums = [...files, bundle].map((f) => sha(readFileSync(join(dir, f))) + '  ' + f + '\n').join('')
   writeFileSync(join(dir, 'SHA256SUMS'), sums)
   const final = join(candidates, version)
-  rmSync(final, { recursive: true, force: true })
-  renameSync(dir, final)
-  console.log('Local preview only, nothing published: ' + final)
+  const backup = dir + '.previous'
+  const exists = readdirSync(candidates).includes(version)
+  if (exists) renameSync(final, backup)
+  try {
+    renameSync(dir, final)
+  } catch (error) {
+    if (exists) renameSync(backup, final)
+    throw error
+  }
+  if (exists) rmSync(backup, { recursive: true, force: true })
+  console.log('Local candidate only, nothing published: ' + final)
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

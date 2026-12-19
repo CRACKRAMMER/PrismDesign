@@ -3,11 +3,18 @@ import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { build } from 'esbuild'
 import { launchBrowser } from './browser.mjs'
+import { firefox, webkit } from 'playwright'
 
 const url = process.env.PRISM_FIXTURE_URL
 let browser, bundle
 before(async () => {
-  browser = await launchBrowser()
+  const engine = process.env.PRISM_TEST_ENGINE ?? 'chromium'
+  const launch = {
+    chromium: launchBrowser,
+    firefox: () => firefox.launch({ firefoxUserPrefs: { 'network.proxy.type': 0 } }),
+    webkit: () => webkit.launch({ executablePath: process.env.WEBKIT_PATH }),
+  }
+  browser = await launch[engine]()
   if (url) {
     assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/\?integration$/)
     return
@@ -229,19 +236,31 @@ test('Rover drawer: scrollable content, safe top, ignored gesture zone, vertical
       (el, [dx, dy]) => {
         for (const type of ['touchstart', 'touchmove', 'touchend']) {
           const start = type === 'touchstart'
-          const point = new Touch({
+          // Desktop Firefox and WebKit do not expose constructible Touch objects.
+          const init = {
             identifier: 1,
             target: el,
             clientX: 200 + (start ? 0 : dx),
             clientY: 200 + (start ? 0 : dy),
-          })
-          el.dispatchEvent(
-            new TouchEvent(type, {
+          }
+          let event
+          try {
+            const point = new Touch(init)
+            event = new TouchEvent(type, {
               bubbles: true,
+              cancelable: true,
               touches: type === 'touchend' ? [] : [point],
               changedTouches: [point],
-            }),
-          )
+            })
+          } catch (error) {
+            if (!(error instanceof TypeError || error instanceof ReferenceError)) throw error
+            event = new Event(type, { bubbles: true, cancelable: true })
+            Object.defineProperties(event, {
+              touches: { value: type === 'touchend' ? [] : [init] },
+              changedTouches: { value: [init] },
+            })
+          }
+          el.dispatchEvent(event)
         }
       },
       [dx, dy],
@@ -435,11 +454,49 @@ test('password opt-out preserves ref, Tab, form and masking, native controls and
     .setInputFiles({ name: 'test.txt', mimeType: 'text/plain', buffer: Buffer.from('ok') })
   assert.deepEqual(await events(p), [[true, 'sample'], [true, 'sample'], 'test.txt'])
 })
+// Wait for the initially estimated 34px rows to be measured before taking
+// the baseline. A 25px/45px pair differs from two estimates by exactly 2px.
+async function measuredWindow(page) {
+  await page.waitForFunction(() => {
+    const rows = [...document.querySelectorAll('[data-slot=row]')].filter((el) =>
+      el.querySelector('[data-line]'),
+    )
+    return (
+      rows.length > 1 &&
+      rows.every((el, i) => i === 0 || el.offsetTop === rows[i - 1].offsetTop + rows[i - 1].offsetHeight)
+    )
+  })
+}
+test('a pending first measurement cannot undo a scroll before the scroll event', async (t) => {
+  const p = await fixture(t, 'fixed-history')
+  await p.evaluate(() => {
+    // Schedule a scroll between observer delivery and React's measurement commit.
+    const NativeObserver = window.ResizeObserver
+    let scrolled = false
+    window.ResizeObserver = class extends NativeObserver {
+      constructor(callback) {
+        super((entries, observer) => {
+          callback(entries, observer)
+          if (!scrolled && entries.some((e) => e.target.matches('[data-slot=row]'))) {
+            scrolled = true
+            document.querySelector('[data-slot=viewport]').scrollTop = 2700
+          }
+        })
+      }
+    }
+    window.show('history')
+  })
+  await p.locator('[data-line="180"]').waitFor({ state: 'attached' })
+  await measuredWindow(p)
+  assert.ok((await p.locator('[data-slot=viewport]').evaluate((el) => el.scrollTop)) > 2600)
+})
+
 test('measured virtual rows keep the same reading position after resize and prepend', async (t) => {
   const p = await fixture(t, 'history')
   const viewport = p.locator('[data-slot=viewport]')
   await viewport.evaluate((el) => (el.scrollTop = 2700))
   await p.waitForFunction(() => +document.querySelector('[data-line]').dataset.line > 140)
+  await measuredWindow(p)
   const [id, y, initial] = await viewport.evaluate((el) => {
     const line = Array.from(el.querySelectorAll('[data-line]')).find(
       (node) => node.getBoundingClientRect().bottom > el.getBoundingClientRect().top,
@@ -458,4 +515,101 @@ test('measured virtual rows keep the same reading position after resize and prep
   await p.waitForFunction(() => document.querySelector('[data-slot=viewport]').scrollTop > 5800)
   assert.equal((await row.boundingBox()).y, y)
   assert.ok((await p.locator('[data-line]').count()) < 20)
+})
+
+for (const mode of ['fixed-history', 'history']) {
+  test(mode + ': prepending history keeps DOM identity, drafts and keyboard focus', async (t) => {
+    const page = await fixture(t, mode)
+    const view = page.locator('[data-slot=viewport]')
+    await view.evaluate((el) => {
+      el.scrollTop = 2700
+    })
+    await page.locator('[data-line="180"]').waitFor({ state: 'attached' })
+    const line = page.locator('[data-line="180"] input')
+    if (mode === 'history') await measuredWindow(page)
+    await line.fill('unsaved')
+    const node = await line.elementHandle()
+    const previous = await page.locator('[data-line="178"]').elementHandle()
+    const start = await line.boundingBox()
+    await page.evaluate(() => window.answer(true))
+    await page.waitForFunction(() => document.querySelector('[data-slot=viewport]').scrollTop > 5800)
+    assert.equal(await node.evaluate((el) => el.isConnected && el === document.activeElement), true)
+    assert.equal(await previous.evaluate((el) => el.isConnected), true)
+    assert.equal(await line.inputValue(), 'unsaved')
+    assert.equal((await line.boundingBox()).y, start.y)
+    assert.ok((await page.locator('[data-line]').count()) < 20)
+    await page.evaluate(() => window.answer(false))
+    await page.waitForFunction(() => document.querySelector('[data-slot=viewport]').scrollTop < 3000)
+    assert.equal(await node.evaluate((el) => el.isConnected && el === document.activeElement), true)
+  })
+}
+
+test('custom float bounds keep a menu below at the threshold and flip only below it', async (t) => {
+  const page = await fixture(t, 'bounds', 320)
+  const menu = panel(page)
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.waitForFunction(
+    () => document.querySelector('[data-slot=floating-panel]').offsetHeight === 266,
+  )
+  assert.deepEqual(await menu.boundingBox(), { x: 10, y: 444, width: 300, height: 266 })
+  assert.equal(await menu.getAttribute('data-placement'), 'bottom')
+  await page.setViewportSize({ width: 800, height: 684 })
+  await page.waitForFunction(
+    () => document.querySelector('[data-slot=floating-panel]').offsetHeight === 230,
+  )
+  assert.equal(await menu.getAttribute('data-placement'), 'bottom')
+  assert.equal((await menu.boundingBox()).width, 352)
+  await page.setViewportSize({ width: 800, height: 683 })
+  await page.waitForFunction(
+    () => document.querySelector('[data-slot=floating-panel]').dataset.placement === 'top',
+  )
+  assert.deepEqual(await menu.boundingBox(), { x: 10, y: 10, width: 352, height: 390 })
+  await page.setViewportSize({ width: 800, height: 1000 })
+  await page.waitForFunction(
+    () => document.querySelector('[data-slot=floating-panel]').offsetHeight === 400,
+  )
+  assert.equal(await menu.getAttribute('data-placement'), 'bottom')
+})
+
+test('measured history keeps its anchor through reflow and recovers when the key is removed', async (t) => {
+  const page = await fixture(t, 'history', 680)
+  const view = page.locator('[data-slot=viewport]')
+  await view.evaluate((el) => {
+    el.scrollTop = 2700
+  })
+  const line = page.locator('[data-line="180"] input')
+  await line.waitFor()
+  await measuredWindow(page)
+  await line.fill('draft')
+  const node = await line.elementHandle()
+  const top = (await line.boundingBox()).y
+  const [above, initial] = await view.evaluate((el) => {
+    const y = el.getBoundingClientRect().top
+    const rows = Array.from(el.querySelectorAll('[data-line]'))
+    const first = rows.findIndex((row) => row.getBoundingClientRect().bottom > y)
+    return [rows[first - 1].dataset.line, el.scrollTop]
+  })
+  await page.addStyleTag({
+    content: `[data-line="${above}"] { height: 180px !important } @media(max-width:480px) { [data-line="${above}"] { height: 320px !important } }`,
+  })
+  const movedBy = (distance) =>
+    page.waitForFunction(
+      (target) => document.querySelector('[data-slot=viewport]').scrollTop >= target,
+      initial + distance,
+    )
+  await movedBy(120)
+  await page.setViewportSize({ width: 440, height: 800 })
+  await movedBy(240)
+  assert.equal(await node.evaluate((el) => el === document.activeElement && el.value === 'draft'), true)
+  assert.equal((await line.boundingBox()).y, top)
+  await page.evaluate(() => window.answer(true))
+  await page.waitForFunction(() => document.querySelector('[data-slot=viewport]').scrollTop > 5800)
+  await view.evaluate((el) => {
+    el.scrollTop = 0
+  })
+  await page.locator('[data-line="0"]').waitFor()
+  await page.evaluate(() => window.answer(false))
+  await page.locator('[data-line="100"]').waitFor()
+  assert.equal(await view.evaluate((el) => el.scrollTop), 0)
+  assert.ok((await page.locator('[data-line]').count()) < 20)
 })

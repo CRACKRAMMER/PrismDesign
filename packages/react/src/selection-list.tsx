@@ -7,7 +7,15 @@ import {
   type ListChoice,
   type SelectionProps,
 } from '@crackrammer/prism-design-headless'
-import { useId, useRef, useState, useLayoutEffect, type ReactNode, type KeyboardEvent } from 'react'
+import {
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useLayoutEffect,
+  type ReactNode,
+  type KeyboardEvent,
+} from 'react'
 import { useMessages } from './locale'
 import { InternalButton as Button } from './button'
 import { InternalInput as Input } from './input'
@@ -32,6 +40,9 @@ export type SelectionListProps = Appearance<'Select'> &
     open?: boolean
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
+    tokenSeparators?: readonly string[]
+    /** Fixed row height for ungrouped long lists. */
+    virtual?: boolean | { itemHeight: number }
     searchable?: boolean
     showBulk?: boolean
     sheetWhen?: (width: number, count: number) => boolean
@@ -51,6 +62,8 @@ function List({
   defaultOpen = false,
   onOpenChange,
   searchable = true,
+  tokenSeparators,
+  virtual,
   showBulk = true,
   sheetWhen,
   renderOption,
@@ -58,6 +71,10 @@ function List({
   disabled,
   container,
   gap,
+  viewportPadding,
+  flipThreshold,
+  minWidth,
+  maxHeight,
   align,
   onEscapeKeyDown,
   allowSameLayerClick,
@@ -73,9 +90,63 @@ function List({
   const [width, setWidth] = useState(0)
   const sheet = open && !!sheetWhen?.(width, props.options.length)
   const showClose = sheet || !!props.multiple
-  const options = Array.from(model.groups.values()).flat()
-  const activeId = model.active ? id + '-' + options.indexOf(model.active) : undefined
-  const selected = props.options.filter((o) => model.checked.has(o.value))
+  const options = model.flat
+
+  const selected = useMemo(
+    () => model.choices.filter((o) => model.checked.has(o.value)),
+    [model.choices, model.checked],
+  )
+  const [box, attachBox] = useState<HTMLDivElement | null>(null)
+  const [top, scroll] = useState(0)
+  const virtualized = !!virtual && model.groups.size === 1 && model.groups.has('')
+  const rowHeight =
+    typeof virtual === 'object' && Number.isFinite(virtual.itemHeight)
+      ? Math.max(24, virtual.itemHeight)
+      : 40
+  const start = virtualized
+    ? Math.min(Math.max(0, options.length - 1), Math.max(0, Math.floor(top / rowHeight) - 4))
+    : 0
+  const end = virtualized
+    ? Math.min(options.length, start + Math.ceil(360 / rowHeight) + 9)
+    : options.length
+  const activeIndex = useMemo(
+    () => (model.active ? options.indexOf(model.active) : -1),
+    [options, model.active],
+  )
+  const activeId = activeIndex >= start && activeIndex < end ? id + '-' + activeIndex : undefined
+  useLayoutEffect(() => {
+    const el = box
+    if (!open || !virtualized || !el || activeIndex < 0) return
+    const y = activeIndex * rowHeight
+    if (y < el.scrollTop) el.scrollTop = y
+    else if (y + rowHeight > el.scrollTop + el.clientHeight)
+      el.scrollTop = y + rowHeight - el.clientHeight
+    scroll(el.scrollTop)
+  }, [box, open, virtualized, activeIndex, rowHeight, model.search])
+  function search(value: string) {
+    model.activate(undefined)
+    if (props.tags && props.multiple && tokenSeparators?.some(Boolean)) {
+      const parts = value.split(
+        new RegExp(
+          '(' +
+            tokenSeparators
+              .filter(Boolean)
+              .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+              .join('|') +
+            ')',
+        ),
+      )
+      if (parts.length > 1) {
+        const complete = parts.slice(0, -1).filter((_, i) => i % 2 === 0)
+        const consumed = model.addTokens(complete)
+        // Preserve the exact unconsumed suffix, including separators and partial input.
+        value = parts.slice(consumed * 2).join('')
+      }
+    }
+    if (box) box.scrollTop = 0
+    scroll(0)
+    model.setSearch(value)
+  }
   useLayoutEffect(() => {
     if (!open) return
     const win = anchor.current!.ownerDocument.defaultView!
@@ -89,8 +160,9 @@ function List({
     if (!open) model.activate(undefined)
   }, [disabled, open, setOpen, model.activate])
   function choose(item: ListChoice) {
-    if (item.disabled) return
+    if (model.blocked(item)) return
     model.toggle(item.value)
+    if (props.tags && props.multiple) model.setSearch('')
     if (!props.multiple) setOpen(false)
   }
   function keys(e: KeyboardEvent<HTMLElement>) {
@@ -107,7 +179,7 @@ function List({
       if (model.active && !e.repeat) choose(model.active)
     } else if (!input || !['Home', 'End'].includes(e.key)) model.navigate(e)
   }
-  let i = 0
+  let i = start
   return (
     <>
       <button
@@ -148,6 +220,10 @@ function List({
         anchor={anchor}
         container={container}
         gap={gap}
+        viewportPadding={viewportPadding}
+        flipThreshold={flipThreshold}
+        minWidth={minWidth}
+        maxHeight={maxHeight}
         align={align}
         onEscapeKeyDown={onEscapeKeyDown}
         placement={sheet ? 'sheet' : 'bottom'}
@@ -168,8 +244,11 @@ function List({
               aria-label={t.search + ' ' + label}
               value={model.search}
               onChange={(e) => {
-                model.activate(undefined)
-                model.setSearch(e.target.value)
+                if ((e.nativeEvent as InputEvent).isComposing) model.setSearch(e.target.value)
+                else search(e.target.value)
+              }}
+              onCompositionEnd={(e) => {
+                if (props.tags) search(e.currentTarget.value)
               }}
               onKeyDown={keys}
             />
@@ -178,6 +257,8 @@ function List({
           <div
             id={id}
             role="listbox"
+            ref={attachBox}
+            onScroll={virtualized ? (e) => scroll(e.currentTarget.scrollTop) : undefined}
             aria-label={label}
             aria-multiselectable={!!props.multiple}
             tabIndex={searchable ? -1 : 0}
@@ -189,17 +270,30 @@ function List({
             {[...model.groups].map(([group, items]) => (
               <div key={group} role={group ? 'group' : undefined} aria-label={group || undefined}>
                 {group && <strong>{group}</strong>}
-                {items.map((item) => {
+                {virtualized && <div role="presentation" style={{ height: start * rowHeight }} />}
+                {items.slice(start, end).map((item) => {
                   const checked = model.checked.has(item.value),
                     active = model.active === item
                   return (
                     <div
                       key={item.value}
                       id={id + '-' + i++}
-                      ref={active ? revealOption : undefined}
+                      ref={active && !virtualized ? revealOption : undefined}
+                      style={
+                        virtualized
+                          ? {
+                              height: rowHeight,
+                              overflow: 'hidden',
+                              whiteSpace: 'nowrap',
+                              textOverflow: 'ellipsis',
+                            }
+                          : undefined
+                      }
+                      aria-setsize={virtualized ? options.length : undefined}
+                      aria-posinset={virtualized ? i : undefined}
                       role="option"
                       aria-selected={checked}
-                      aria-disabled={!!item.disabled}
+                      aria-disabled={model.blocked(item)}
                       data-active={active}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => choose(item)}
@@ -215,6 +309,9 @@ function List({
                     </div>
                   )
                 })}
+                {virtualized && (
+                  <div role="presentation" style={{ height: (options.length - end) * rowHeight }} />
+                )}
               </div>
             ))}
           </div>

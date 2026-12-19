@@ -4,16 +4,27 @@ import { useLayer, type DismissReason } from '@crackrammer/prism-design-headless
 import s from './ui.module.css'
 
 type Anchor = RefObject<HTMLElement | null>
+function parent(el: Element): Element | null {
+  return el.assignedSlot ?? el.parentElement ?? (el.getRootNode() as ShadowRoot).host ?? null
+}
+function closest(el: Element, selector: string) {
+  for (let p: Element | null = el; p; p = parent(p)) if (p.matches(selector)) return p as HTMLElement
+  return null
+}
+function within(el: Element, ancestor: Element) {
+  for (let p: Element | null = el; p; p = parent(p)) if (p === ancestor) return true
+  return false
+}
 export function resolvePortalContainer(trigger: HTMLElement, container?: HTMLElement | null) {
-  const modal = trigger.closest<HTMLElement>('dialog[open]')
-  const scope = trigger.closest<HTMLElement>('[data-pd-root]')
+  const modal = closest(trigger, 'dialog:is([open],[data-pd-modal-active])')
+  const scope = closest(trigger, '[data-pd-root]')
   if (
     container?.isConnected &&
     container.ownerDocument === trigger.ownerDocument &&
-    (!modal || modal.contains(container))
+    (!modal || within(container, modal))
   )
     return container
-  if (modal && (!scope || !modal.contains(scope))) return modal
+  if (modal && (!scope || !within(scope, modal))) return modal
   return scope ?? trigger.ownerDocument.body
 }
 
@@ -26,17 +37,37 @@ export function usePortalContainer(anchor: Anchor, open: boolean, container?: HT
       return
     }
     const update = () =>
-      setHost(el.closest('dialog:not([open])') ? null : resolvePortalContainer(el, container))
+      setHost(
+        closest(el, 'dialog:not([open]):not([data-pd-modal-active])')
+          ? null
+          : resolvePortalContainer(el, container),
+      )
     update()
     const observer = new MutationObserver(update)
-    for (let p: HTMLElement | null = el; p; p = p.parentElement)
-      observer.observe(p, { attributes: true, attributeFilter: ['open', 'data-pd-root'] })
+    for (let p: Element | null = el; p; p = parent(p))
+      observer.observe(p, {
+        attributes: true,
+        attributeFilter: ['open', 'data-pd-root', 'data-pd-modal-active'],
+      })
     return () => observer.disconnect()
   }, [open, anchor, container])
   return open ? host : null
 }
 
 export type Placement = 'top' | 'bottom' | 'sheet'
+export type FloatingBounds = {
+  /** Minimum distance to the visual viewport edge, in px. Defaults to 8. */
+  viewportPadding?: number
+  /** Flip when the preferred side has less space than this. Defaults to panel height. */
+  flipThreshold?: number
+  /** Minimum width in px when matching the trigger, still limited by the viewport. */
+  minWidth?: number
+  /** Height cap in px, applied before measuring for a flip. */
+  maxHeight?: number
+}
+function pixels(value: number | undefined, fallback: number) {
+  return value !== undefined && Number.isFinite(value) && value >= 0 ? value : fallback
+}
 export function useFloatingPosition(
   anchor: Anchor,
   panel: Anchor,
@@ -45,6 +76,7 @@ export function useFloatingPosition(
   gap = 6,
   matchAnchorWidth = false,
   align: 'start' | 'end' = 'start',
+  { viewportPadding, flipThreshold, minWidth, maxHeight }: FloatingBounds = {},
 ) {
   useLayoutEffect(() => {
     const a = anchor.current,
@@ -54,15 +86,19 @@ export function useFloatingPosition(
     const viewport = win.visualViewport
     const update = () => {
       const rect = a.getBoundingClientRect()
-      const edge = 8,
+      const padding = pixels(viewportPadding, 8),
         x = viewport?.offsetLeft ?? 0,
         y = viewport?.offsetTop ?? 0
       const width = viewport?.width ?? win.innerWidth,
         height = viewport?.height ?? win.innerHeight
+      if (width <= 0 || height <= 0) return
+      const edge = Math.min(padding, width / 2, height / 2)
+      const limit = Math.min(height - edge * 2, pixels(maxHeight, Infinity))
       const style = p.style
       style.maxWidth = Math.max(0, width - edge * 2) + 'px'
-      style.maxHeight = Math.max(0, height - edge * 2) + 'px'
+      style.setProperty('--pd-panel-limit', style.maxWidth)
       if (placement === 'sheet') {
+        style.maxHeight = limit + 'px'
         p.dataset.placement = 'sheet'
         style.width = Math.max(0, width - 2 * edge) + 'px'
         style.left = x + edge + 'px'
@@ -70,15 +106,15 @@ export function useFloatingPosition(
         return
       }
       // Resolve the width before deciding whether to flip. Wrapped labels change the panel height.
-      style.width = matchAnchorWidth ? rect.width + 'px' : 'max-content'
+      style.width = matchAnchorWidth ? Math.max(rect.width, pixels(minWidth, 0)) + 'px' : 'max-content'
       const below = y + height - edge - rect.bottom - gap,
         above = rect.top - gap - y - edge
+      const natural = Math.max(p.offsetHeight, p.scrollHeight + p.offsetHeight - p.clientHeight)
+      const threshold = pixels(flipThreshold, Math.min(limit, natural))
       const top =
-        placement === 'top'
-          ? above >= p.offsetHeight || above > below
-          : below < p.offsetHeight && above > below
+        placement === 'top' ? above >= threshold || above > below : below < threshold && above > below
       p.dataset.placement = top ? 'top' : 'bottom'
-      style.maxHeight = Math.max(0, Math.min(height - 2 * edge, top ? above : below)) + 'px'
+      style.maxHeight = Math.max(0, Math.min(limit, top ? above : below)) + 'px'
       const rtl = win.getComputedStyle(a).direction === 'rtl'
       const left = rtl !== (align === 'end') ? rect.right - p.offsetWidth : rect.left
       style.left = Math.max(x + edge, Math.min(left, x + width - edge - p.offsetWidth)) + 'px'
@@ -92,28 +128,51 @@ export function useFloatingPosition(
         ) + 'px'
     }
     update()
-    const observer = new ResizeObserver(update)
+    // Size changes can resize the observed panel again. Keep synchronous initial
+    // placement but coalesce observer-driven writes outside the delivery cycle.
+    let frame: number | undefined
+    const observer = new win.ResizeObserver(() => {
+      frame ??= win.requestAnimationFrame(() => {
+        frame = undefined
+        update()
+      })
+    })
     observer.observe(a)
     observer.observe(p)
     // Re-measuring clears maxHeight momentarily and can reset the panel's own scroll position.
     const scroll = (event: Event) => {
-      if (event.target === win || !p.contains(event.target as Node)) update()
+      if (!event.composedPath().includes(p)) update()
     }
+    a.ownerDocument.addEventListener('visibilitychange', update)
     win.addEventListener('scroll', scroll, true)
     win.addEventListener('resize', update)
     viewport?.addEventListener('resize', update)
     viewport?.addEventListener('scroll', update)
     return () => {
+      if (frame !== undefined) win.cancelAnimationFrame(frame)
       observer.disconnect()
+      a.ownerDocument.removeEventListener('visibilitychange', update)
       win.removeEventListener('scroll', scroll, true)
       win.removeEventListener('resize', update)
       viewport?.removeEventListener('resize', update)
       viewport?.removeEventListener('scroll', update)
     }
-  }, [anchor, panel, open, placement, gap, matchAnchorWidth, align])
+  }, [
+    anchor,
+    panel,
+    open,
+    placement,
+    gap,
+    matchAnchorWidth,
+    align,
+    viewportPadding,
+    flipThreshold,
+    minWidth,
+    maxHeight,
+  ])
 }
 
-export type FloatingOptions = {
+export type FloatingOptions = FloatingBounds & {
   container?: HTMLElement | null
   allowSameLayerClick?: boolean
   align?: 'start' | 'end'
@@ -137,13 +196,18 @@ export function FloatingPanel({ open, anchor, container, ...props }: Props) {
     latest.current = props.onDismiss
   })
   useLayoutEffect(() => {
-    const dialog = anchor.current?.closest('dialog')
-    if (!open || !dialog) return
-    // The native close event is queued and may arrive after the host has reopened.
-    const observer = new MutationObserver(() => {
-      if (!dialog.open) latest.current('ancestor')
+    const node = anchor.current
+    if (!open || !node) return
+    const dialogs: HTMLDialogElement[] = []
+    const observer = new node.ownerDocument.defaultView!.MutationObserver(() => {
+      if (dialogs.some((el) => !el.open && !el.hasAttribute('data-pd-modal-active')))
+        latest.current('ancestor')
     })
-    observer.observe(dialog, { attributes: true, attributeFilter: ['open'] })
+    for (let el: HTMLElement | null = node; el; el = el.parentElement) {
+      if (el.tagName !== 'DIALOG') continue
+      dialogs.push(el as HTMLDialogElement)
+      observer.observe(el, { attributes: true, attributeFilter: ['open', 'data-pd-modal-active'] })
+    }
     return () => observer.disconnect()
   }, [open, anchor])
   return host ? createPortal(<MountedPanel anchor={anchor} open {...props} />, host) : null
@@ -158,6 +222,10 @@ function MountedPanel({
   placement,
   gap,
   focusOnOpen,
+  viewportPadding,
+  flipThreshold,
+  minWidth,
+  maxHeight,
   matchAnchorWidth,
   restoreFocus,
   className,
@@ -174,29 +242,48 @@ function MountedPanel({
     if (focusOnOpen)
       (
         p.querySelector<HTMLElement>('[data-pd-autofocus]') ??
-        p.querySelector<HTMLElement>('input:enabled,button:enabled,[tabindex="0"]') ??
+        p.querySelector<HTMLElement>(
+          'input:enabled,button:enabled,textarea:enabled,select:enabled,a[href],[tabindex="0"]',
+        ) ??
         p
       ).focus({ preventScroll: true })
     const scope = a.closest<HTMLElement>('[data-pd-root]')
     if (!scope || scope.contains(p)) return
+    const win = scope.ownerDocument.defaultView!
+    const inherited = new Set<string>()
     const inherit = () => {
-      const styles = getComputedStyle(scope)
-      for (const key of Array.from(styles))
-        if (key.startsWith('--')) p.style.setProperty(key, styles.getPropertyValue(key))
+      const styles = win.getComputedStyle(scope)
+      const keys = new Set(
+        Array.from(styles).filter((k) => k.startsWith('--') && k !== '--pd-panel-limit'),
+      )
+      for (const key of inherited)
+        if (!keys.has(key)) {
+          p.style.removeProperty(key)
+          inherited.delete(key)
+        }
+      for (const key of keys) {
+        p.style.setProperty(key, styles.getPropertyValue(key))
+        inherited.add(key)
+      }
       p.style.font = styles.font
       p.style.colorScheme = styles.colorScheme
     }
     inherit()
     const observer = new MutationObserver(inherit)
     observer.observe(scope, { attributes: true })
-    const media = matchMedia('(prefers-color-scheme: dark)')
+    const media = win.matchMedia('(prefers-color-scheme: dark)')
     media.addEventListener('change', inherit)
     return () => {
       observer.disconnect()
       media.removeEventListener('change', inherit)
     }
   }, [anchor, focusOnOpen])
-  useFloatingPosition(anchor, panel, open, placement, gap, matchAnchorWidth, align)
+  useFloatingPosition(anchor, panel, open, placement, gap, matchAnchorWidth, align, {
+    viewportPadding,
+    flipThreshold,
+    minWidth,
+    maxHeight,
+  })
   return (
     <div
       tabIndex={-1}

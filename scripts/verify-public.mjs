@@ -6,15 +6,15 @@ import { homedir } from 'node:os'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { launchBrowser } from '../tests/browser.mjs'
-import { checkConsumer, profiles } from './verify-preview.mjs'
+import { checkConsumer, profiles } from './verify-candidate.mjs'
 
 const run = promisify(execFile)
 const registry = 'https://registry.npmjs.org/'
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const { version } = read('packages/react/package.json')
-const manifest = read(process.argv[2] ?? `.artifacts/previews/${version}/manifest.json`)
+const manifest = read(process.argv[2] ?? `.artifacts/releases/${version}/manifest.json`)
 assert.equal(manifest.version, version)
-assert.equal(manifest.tag, 'preview')
+assert.equal(manifest.tag, 'latest')
 const local = readdirSync('packages').map((id) => read('packages/' + id + '/package.json').name)
 assert.deepEqual(manifest.packages.map((p) => p.name).sort(), local.sort())
 const queue = [...manifest.packages]
@@ -41,7 +41,7 @@ async function worker() {
     const info = Array.isArray(data) ? data[0] : data
     assert.equal(info.name, p.name)
     assert.equal(info.version, version)
-    assert.equal(info['dist-tags'].preview, version, p.name)
+    assert.equal(info['dist-tags'].latest, version, p.name)
     assert.equal(info.dist.integrity, p.integrity, p.name)
     assert.ok(info.dist.tarball.startsWith(registry))
     for (const dep of p.requires) assert.equal(info.dependencies[dep], version, p.name)
@@ -55,17 +55,13 @@ try {
   browser = await launchBrowser()
   for (const profile of profiles) {
     const dir = join(root, profile.name)
-    await checkConsumer(dir, profile, registry, version, browser)
+    await checkConsumer(dir, profile, registry, version, browser, local)
     const lock = readFileSync(
       join(dir, profile.manager === 'npm' ? 'package-lock.json' : 'pnpm-lock.yaml'),
       'utf8',
     )
-    const required = new Set([read('packages/react/package.json').name])
-    for (const name of required) {
-      const p = manifest.packages.find((pkg) => pkg.name === name)
-      assert.ok(lock.includes(p.integrity), 'Unexpected dependency integrity for ' + name)
-      for (const dep of p.requires) required.add(dep)
-    }
+    for (const p of manifest.packages)
+      assert.ok(lock.includes(p.integrity), 'Unexpected dependency integrity for ' + p.name)
   }
 } finally {
   await browser?.close()

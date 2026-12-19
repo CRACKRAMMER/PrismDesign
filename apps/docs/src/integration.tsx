@@ -215,22 +215,45 @@ function NativeInputs() {
   )
 }
 const historyItems = Array.from({ length: 1000 }, (_, i) => i)
-function HistoryList() {
+function HistoryList({ measure = true }: { measure?: boolean }) {
   const [all, set] = useState(false)
   window.answer = set
   return (
     <P.VirtualList
-      measure
+      measure={measure}
       height={200}
       items={all ? historyItems : historyItems.slice(100)}
       itemKey={(id) => id}
       itemHeight={34}
       renderItem={(id) => (
-        <div data-line={id} style={{ height: id % 2 ? 25 : 45 }}>
-          {id}
+        <div data-line={id} style={{ height: measure ? (id % 2 ? 25 : 45) : 34 }}>
+          <input aria-label={'Line ' + id} defaultValue={String(id)} />
         </div>
       )}
     />
+  )
+}
+function BoundedMenu() {
+  const anchor = useRef<HTMLButtonElement>(null)
+  return (
+    <>
+      <button ref={anchor} style={{ position: 'fixed', top: 406, left: 60, width: 200, height: 32 }}>
+        Profiles
+      </button>
+      <P.FloatingPanel
+        open
+        anchor={anchor}
+        onDismiss={() => {}}
+        matchAnchorWidth
+        align="end"
+        viewportPadding={10}
+        flipThreshold={230}
+        minWidth={352}
+        maxHeight={400}
+      >
+        <div style={{ height: 700 }}>Profiles</div>
+      </P.FloatingPanel>
+    </>
   )
 }
 function Sample({ name }: { name: string }) {
@@ -241,7 +264,10 @@ function Sample({ name }: { name: string }) {
     case 'native-inputs':
       return <NativeInputs />
     case 'history':
-      return <HistoryList />
+    case 'fixed-history':
+      return <HistoryList measure={name === 'history'} />
+    case 'bounds':
+      return <BoundedMenu />
     case 'end':
     case 'end-rtl':
       return (

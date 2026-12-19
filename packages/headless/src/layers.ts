@@ -110,8 +110,13 @@ function install(doc: Document) {
   const cancel = (event: Event) => {
     const layer = top(doc)
     if (!layer || event.defaultPrevented || event.target !== layer.panel.closest('dialog[open]')) return
+    // A native modal owns its cancel handler. A panel above it receives
+    // the same veto opportunity as it would for a keyboard Escape.
+    if (layer.modal) return
+    const key = new doc.defaultView!.KeyboardEvent('keydown', { key: 'Escape', cancelable: true })
+    layer.onEscapeKeyDown?.(key)
     consume(event)
-    layer.close('escape')
+    if (!key.defaultPrevented && top(doc) === layer) layer.close('escape')
   }
   const outside = (event: PointerEvent) => {
     const layer = top(doc)

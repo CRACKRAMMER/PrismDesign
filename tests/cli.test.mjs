@@ -158,3 +158,45 @@ test('sync emits typed project colors and rejects unsupported components without
   assert.ok(read('src/prism/virtual-list.tsx').includes('VirtualList'))
   assert.ok(read('src/prism/command-palette.tsx').includes('CommandPalette'))
 })
+
+test('create accepts flags first, eject follows transitive imports and recover respects an empty lock', (t) => {
+  const { read, cli, write, cwd } = setup(t)
+  cli('create --template desktop demo')
+  assert.ok(existsSync(join(cwd, 'demo/src-tauri')))
+  cli('add button Button')
+  assert.deepEqual(JSON.parse(read('.prism/lock.json')).names, ['Button'])
+  assert.match(cli('eject unknown', false), /Unknown component/)
+  cli('eject CommandPalette Popover')
+  for (const file of ['dialog.tsx', 'floating.tsx']) {
+    assert.doesNotMatch(read('src/prism/' + file), /@crackrammer\/prism-design-headless/)
+    assert.match(read('src/prism/' + file), /\.\/headless/)
+  }
+  write('.prism/writing', '')
+  write('.prism/pending.json', '{}')
+  assert.match(cli('recover', false), /active writer/)
+  assert.equal(read('.prism/pending.json'), '{}')
+})
+test('CLI rejects misspelled options before writes and reports missing Git only when required', (t) => {
+  const { cli, cwd, read, write } = setup(t)
+  for (const cmd of ['add button --dryrun', 'eject button --force', 'update -x'])
+    assert.match(cli(cmd, false), /Unknown option/)
+  assert.equal(existsSync(join(cwd, '.prism')), false)
+  const run = (...args) =>
+    spawnSync(process.execPath, ['release/src/cli.mjs', ...args], {
+      cwd,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: cwd },
+    })
+  assert.equal(run('add', 'button').status, 0)
+  const file = 'src/prism/button.tsx',
+    before = read(file),
+    lock = read('.prism/lock.json')
+  write('release/dist/react/button.tsx', before + '\n// upstream')
+  assert.match(run('diff').stderr, /Git is required for diff/)
+  write(file, '// local\n' + before)
+  const r = run('update')
+  assert.equal(r.status, 1)
+  assert.match(r.stderr, /Git is required for merge-file/)
+  assert.equal(read('.prism/lock.json'), lock)
+  assert.equal(read(file), '// local\n' + before)
+})

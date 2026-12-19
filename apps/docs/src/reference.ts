@@ -38,7 +38,7 @@ export const intro: Record<string, string> = {
   InfiniteScroll:
     '滚动到列表底部时自动加载下一页，追加到已有内容之后。数据量很大时，可配合 VirtualList 限制渲染的行数。',
   VirtualList:
-    '只渲染可见行及前后的少量缓冲行。适合长列表与日志查看，支持固定行高、逐行指定高度和自动测高。',
+    '开启 followOutput 后，停在底部时跟随新消息，向上阅读时保留位置。只渲染可见行及前后的少量缓冲行。支持固定行高、逐行指定高度和自动测高。前插历史请用稳定的记录 ID 作 itemKey。离开缓冲区的行会卸载，需跨滚动保留的状态请按 ID 存在列表外。',
   CommandPalette:
     '在当前页面搜索并执行命令。方向键切换选项，Enter 执行，Esc 关闭。由应用注册快捷键并判断权限。',
   Splitter:
@@ -46,22 +46,27 @@ export const intro: Record<string, string> = {
   Skeleton: '内容载入前用接近实际布局的占位元素减少页面跳动。数据就绪后切换到真实内容。',
   Empty: '列表为空时说明原因，并提供创建内容或清除筛选等操作。加载过程中可以使用 Skeleton。',
   DatePicker:
-    '使用 DatePicker 选择日期，传入 showTime 可继续选择时间。选择起止日期时使用 DatePicker.Range。',
+    'picker 可切换日期、ISO 周、月和年。showTime 启用日期时间。DatePicker.Range 支持受控区间，起止日期互相限制。',
   TimePicker: '选择时间，使用 TimePicker.Range 设置起止时间。两端采用相同的时间格式和约束。',
   Input:
     '用 type 指定密码、数字或搜索输入，使用 visibilityToggle={false} 关闭密码显隐按钮，使用 startAdornment 和 endAdornment 组合前后操作。',
   ScrollArea: '独立滚动区域。传入 onRefresh 后可从顶部下拉刷新，也可点击刷新按钮。',
-  Form: '用 Form.Item 关联表单项的标签、错误提示与输入框。',
+  Form: '用 Form.Item 关联标签与错误，Form.Watch 读取当前 FormData，Form.List 增删或移动一组字段。嵌套字段按 contacts[0].name 这样的原始键名提交。',
+  Table:
+    '按列键排序和筛选，使用 pagination 分页，stickyHeader 固定表头，列的 fixed 设为 start 或 end 可固定在对应边缘。',
   Dropdown:
     '点击触发器打开操作菜单。align="end" 沿触发器末端对齐。使用 triggerMode="contextMenu" 支持右键或 Shift + F10。',
   Button: '触发保存、提交或删除等操作。同一组操作建议只突出一个主要按钮。',
-  Checkbox: '独立切换一个选项，或在一组选项中选择多项。只能选一项时使用 Radio。',
-  Flex: '使用 vertical 纵向排列，wrap 允许换行，gap 设置间距。配合 role="toolbar" 可组织工具栏。',
+  Checkbox:
+    'Checkbox.Group 支持数组值、全选和统一禁用。全选保留禁用项原有的勾选状态。只能选一项时使用 Radio。',
+  Flex: '使用 vertical 纵向排列，wrap 允许换行，gap 设置间距。使用 separator 插入分隔符，或开启 compact 合并相邻控件的边框。',
   Dialog: '通过 placement 选择居中弹窗、侧边抽屉或底部面板。侧滑关闭默认禁用。',
   Menu: '同一组选项可以纵排、横排或作为页内锚点。开启 keyboard 后支持方向键、Home 和 End。',
-  ColorPicker: '从色板选取颜色，或使用 RGB 滑块微调。输入框使用六位十六进制色值。',
+  ColorPicker:
+    '默认使用六位十六进制色值。alpha 开启透明度，gradient 支持设置双色线性渐变的起点、终点和角度。',
   SpeedDial: '将一组次要操作收进同一个入口。展开后可选择操作，也可以按 Esc 收起。',
-  Select: '推荐 Select.List，支持搜索、多选和移动端底部面板。原生 Select 保留系统菜单与表单接口。',
+  Select:
+    'Select.List 支持搜索、多选和移动端底部面板。tags 配合 multiple 创建标签，virtual 对未分组的等高选项启用虚拟滚动。原生 Select 保留系统菜单与表单接口。',
   Tag: '显示分类或筛选条件。onRemove 通知调用方更新列表，示例支持撤销移除。',
 }
 export const descriptions: Record<string, string> = {
@@ -81,6 +86,27 @@ export const descriptions: Record<string, string> = {
   description: '补充说明',
   avatar: '显示头像占位',
   rows: '占位行数',
+  resetKey: '筛选或数据源变化时重置加载进度',
+  rules: '按字段名配置校验函数，空消息表示通过',
+  validateOn: '提交时校验，或每次输入时联动校验',
+  onValuesChange: '返回表单数据和当前字段名',
+  scrollToError: '提交失败时将首个可聚焦的错误项滚动到视口',
+  followOutput: '停在末尾时自动跟随新内容',
+  sort: '受控排序状态，按列键和方向指定',
+  filters: '受控筛选值，以列键索引',
+  pagination: '设置每页条数和可选的受控页码',
+  stickyHeader: '滚动时固定表头',
+  expandedRowRender: '在展开行中显示更多信息',
+  columns: '列定义，可设置 sort、filters、fixed、width 和 render',
+  rowKey: '每行唯一且稳定的标识',
+  compact: '相邻控件无间隔，自动衔接边框',
+  separator: '相邻子项之间的分隔内容',
+  picker: '选择日、ISO 周、月或年',
+  format: '日期显示及提交格式，min 和 max 仍使用 ISO 格式',
+  disabledDate: '禁用指定日期或周期',
+  alpha: '启用透明度通道',
+  gradient: '启用双色线性渐变和角度调节',
+  presets: '自定义十六进制色板',
   active: '启用呼吸动画',
   widths: '各行的 CSS 宽度',
   orientation: '排列方向',
@@ -122,6 +148,10 @@ export const descriptions: Record<string, string> = {
   vertical: '纵向布局',
   align: '布局对齐或浮层相对触发器的逻辑对齐方向',
   nativeAppearance: '保留浏览器原生外观，仍可使用项目样式',
+  viewportPadding: '浮层与可视区域边缘的最小间距（像素）',
+  flipThreshold: '首选侧可用空间低于此值且另一侧更宽裕时翻转。省略时使用浮层实测高度',
+  minWidth: '匹配触发器宽度时的最小宽度（像素），受视口可用宽度限制',
+  maxHeight: '浮层最大高度（像素），实际高度受可用空间限制',
   visibilityToggle: '密码输入框显示显隐按钮，关闭后移除密码专用外层',
   measure: '按实际内容测量行高，未挂载行使用 itemHeight 估算',
   onEscapeKeyDown: '按 Esc 时优先处理，调用 preventDefault() 保留当前层',
@@ -157,8 +187,8 @@ export const defaults: Record<string, Record<string, string>> = {
   InfiniteScroll: { threshold: '80', auto: 'true' },
   Input: { visibilityToggle: 'true', nativeAppearance: 'false' },
   Slider: { nativeAppearance: 'false' },
-  Dropdown: { align: 'start' },
-  Popover: { align: 'start' },
+  Dropdown: { align: 'start', viewportPadding: '8' },
+  Popover: { align: 'start', viewportPadding: '8' },
   VirtualList: { measure: 'false', height: '280', overscan: '3' },
   Splitter: { min: '10', max: '90', step: '2', defaultValue: '50', orientation: 'horizontal' },
   Skeleton: { loading: 'true', rows: '1', avatar: 'false', active: 'false' },
@@ -169,7 +199,7 @@ export const pickerNames = ['DatePicker', 'TimePicker', 'ColorPicker']
 export const faq: Record<string, [string, string]> = {
   DatePicker: [
     '怎样禁用周末或节假日？',
-    '当前可用 min 和 max 限制连续日期范围。按日期自定义禁用规则尚未提供，业务表单可在提交时额外校验。',
+    '使用 min 和 max 设置连续范围，再通过 disabledDate 判断当前日期是否需要禁用。',
   ],
   Button: ['怎样让按钮提交表单？', '默认 type 为 button。将按钮放进 Form 并设置 type="submit"。'],
   Checkbox: [
@@ -178,7 +208,7 @@ export const faq: Record<string, [string, string]> = {
   ],
   ColorPicker: [
     '能否使用透明色或渐变色？',
-    '当前统一面板支持 #RRGGBB 单色，尚未提供透明度或渐变编辑器。',
+    '可以。设置 alpha 接受 #RRGGBBAA，设置 gradient 可编辑 linear-gradient(角度deg, 起点色, 终点色)。',
   ],
   Flex: ['怎样设置横向和纵向的不同间距？', '通过 style 分别传入 columnGap 和 rowGap，数值按像素计算。'],
   SpeedDial: [

@@ -49,7 +49,6 @@ export function InternalInput({
     | 'endAdornment'
   >) {
   const t = useMessages()
-  const group = useRef<HTMLSpanElement>(null)
   const [visible, setVisible] = useState(false)
   const password = props.type === 'password' && visibilityToggle
   const fieldRef = useRef<HTMLInputElement>(null)
@@ -94,9 +93,7 @@ export function InternalInput({
   )
   if (!clearable && !startAdornment && !endAdornment) return field
   function clear() {
-    const input = group.current?.querySelector<HTMLInputElement>(
-      ':scope > input[data-slot=input],:scope > [data-slot=password-input] > input',
-    )
+    const input = fieldRef.current
     if (!input || input.disabled || input.readOnly) return
     input.focus({ preventScroll: true })
     if (!input.value) return
@@ -104,7 +101,7 @@ export function InternalInput({
     onClear?.()
   }
   return (
-    <span ref={group} className={css.inputGroup} data-slot="input-group">
+    <span className={css.inputGroup} data-slot="input-group">
       {startAdornment}
       {field}
       {clearable && (

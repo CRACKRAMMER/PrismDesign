@@ -53,7 +53,7 @@ test('bilingual catalog, standalone examples, links, controls and phone layout',
   await card.getByText('已复制').waitFor()
   assert.equal(await p.evaluate(() => navigator.clipboard.readText()), code.trim())
   await p.getByText('展开全部代码').click()
-  assert.equal(await p.locator('.sample pre:visible').count(), 6)
+  assert.equal(await p.locator('.sample pre:visible').count(), 8)
   await p.getByText('收起全部代码').click()
   await p.locator('.onPage').getByText('限定可选范围').click()
   await p.waitForURL(base + 'DatePicker/limits')
@@ -75,13 +75,13 @@ test('bilingual catalog, standalone examples, links, controls and phone layout',
   await p.locator('#doc-gap').getByText('24 px').click()
   assert.ok(await p.locator('#doc-gap [style*="24px"]').count())
   const totals = {
-    DatePicker: 6,
-    ColorPicker: 4,
+    DatePicker: 8,
+    ColorPicker: 5,
     Button: 10,
-    Select: 3,
+    Select: 5,
     Input: 8,
     Splitter: 2,
-    VirtualList: 3,
+    VirtualList: 4,
     InfiniteScroll: 3,
     Empty: 4,
     Menu: 2,
@@ -97,12 +97,13 @@ test('bilingual catalog, standalone examples, links, controls and phone layout',
     ScrollArea: 1,
     TimePicker: 1,
     Typography: 1,
-    Form: 1,
+    Form: 3,
+    Table: 2,
     Dropdown: 1,
     Upload: 1,
     Card: 3,
-    Checkbox: 4,
-    Flex: 4,
+    Checkbox: 5,
+    Flex: 5,
     SpeedDial: 2,
   }
   for (const name of Object.values(JSON.parse(readFileSync('packages/react/registry.json'))).flat()) {

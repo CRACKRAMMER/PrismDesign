@@ -1,5 +1,5 @@
 // 展开信息
-// 沿触发器末端对齐。第一次按 Esc 退出编辑，再按一次关闭浮层。
+// 沿触发器末端对齐，保留 10 px 边距。下方不足 160 px 且上方更宽裕时向上展开。第一次按 Esc 退出编辑，再按一次关闭浮层。
 import { useState } from 'react'
 import * as P from '@crackrammer/prism-design-react'
 import '@crackrammer/prism-design-react/styles.css'
@@ -11,6 +11,8 @@ export default function Example() {
       <P.Popover
         trigger="查看用量"
         align="end"
+        viewportPadding={10}
+        flipThreshold={160}
         onOpenChange={() => set(false)}
         onEscapeKeyDown={(e) => {
           if (editing) {

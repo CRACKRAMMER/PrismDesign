@@ -1,11 +1,11 @@
 {
   "name": "@crackrammer/prism-design-react",
-  "version": "0.2.0-preview.8",
+  "version": "1.0.0",
   "license": "MIT",
   "homepage": "https://projects.crackrammer.com/prism-design/",
   "publishConfig": {
     "access": "public",
-    "tag": "preview"
+    "tag": "latest"
   },
   "type": "module",
   "files": [

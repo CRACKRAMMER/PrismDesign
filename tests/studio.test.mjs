@@ -49,6 +49,14 @@ test('studio blocks invalid exports and applies scoped project settings', async 
       .evaluate((el) => getComputedStyle(el).backgroundImage.includes('svg')),
   )
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  const size = page.getByLabel('字号', { exact: true }).first()
+  await size.fill('')
+  await size.blur()
+  assert.equal(await alert.count(), 0)
+  assert.deepEqual(
+    JSON.parse(decodeURIComponent((await download.getAttribute('href')).split(',')[1])).variables,
+    { gap: 17 },
+  )
   await page.locator('.projectColors summary').click()
   await page.getByLabel('颜色名称').fill('brand')
   await page.getByRole('button', { name: '添加颜色' }).click()

@@ -48,7 +48,12 @@ function ToastItem({ skin, children, duration = 4000, paused, expanded, onClose 
   ) : null
 }
 function ToastRoot({ resetKey, ...p }: ToastProps & Part) {
-  return <ToastItem key={JSON.stringify([resetKey, p.duration ?? 4000])} {...p} />
+  return (
+    <ToastItem
+      key={JSON.stringify([typeof resetKey, String(resetKey), String(p.duration ?? 4000)])}
+      {...p}
+    />
+  )
 }
 function Viewport({
   children,

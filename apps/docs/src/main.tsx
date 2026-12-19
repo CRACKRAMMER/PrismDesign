@@ -35,6 +35,9 @@ import './docs.css'
 const names = Object.values(groups).flat()
 const routes = { home: '概览', start: '指南', components: '组件', studio: '主题工坊', templates: '模板' }
 const templates = { Minimal, Dashboard, Desktop, Workbench, Mobile }
+// Update only after the public npm package is verified.
+const publishedVersion = '1.0.0'
+const upcoming = version !== publishedVersion
 const base = import.meta.env.BASE_URL
 const store = P.browserStore(base === '/' ? undefined : 'prism-design:' + base + ':preferences')
 function CopyCode({ text }: { text: string }) {
@@ -525,7 +528,10 @@ function Catalog({ name, section, config }: { config: P.PrismConfig; name: strin
         ))}
       </aside>
       <article key={item}>
-        <div className="eyebrow">组件 / {category}</div>
+        <div className="eyebrow">
+          组件 / {category}
+          {upcoming && ` · v${version} 预览`}
+        </div>
         <h1 aria-label={item}>
           {item} <span>{chinese(item)}</span>
         </h1>
@@ -596,12 +602,14 @@ function Catalog({ name, section, config }: { config: P.PrismConfig; name: strin
                       </code>
                     </td>
                     <td>
-                      {item === 'Skeleton' && prop.name === 'loading'
-                        ? '显示占位，关闭后渲染子内容'
-                        : item === 'Splitter' &&
-                            ['value', 'defaultValue', 'step', 'min', 'max'].includes(prop.name)
-                          ? descriptions[prop.name] + '（第一栏百分比）'
-                          : (descriptions[prop.name] ?? '—')}
+                      {item === 'Table' && prop.name === 'rows'
+                        ? '待筛选、排序和分页的数据行'
+                        : item === 'Skeleton' && prop.name === 'loading'
+                          ? '显示占位，关闭后渲染子内容'
+                          : item === 'Splitter' &&
+                              ['value', 'defaultValue', 'step', 'min', 'max'].includes(prop.name)
+                            ? descriptions[prop.name] + '（第一栏百分比）'
+                            : (descriptions[prop.name] ?? '—')}
                     </td>
                     <td>
                       <code>{prop.type}</code>
@@ -695,14 +703,18 @@ function Guide() {
     <article className="reading">
       <div className="eyebrow">GET STARTED</div>
       <h1>快速开始</h1>
-      <p>组件包 {version} 面向 React 19。请使用与项目一致的 React 和 React DOM 版本。</p>
-      <h2>安装预览包</h2>
+      {upcoming && (
+        <p>
+          本站演示 v{version} 的组件与模板，该版本尚未发布。下方命令安装的是公开预览版，部分新增 API
+          和示例需要等 v{version} 发布后才能使用。
+        </p>
+      )}
+      <h2>安装组件库</h2>
       <p>
-        在已有 React 19 和 React DOM 19 的项目中使用确切版本。请先核对{' '}
-        <a href="https://github.com/CRACKRAMMER/PrismDesign/releases">GitHub Releases</a>
-        ，跳过暂存占位版本。
+        在已有 React 19 和 React DOM 19 的项目中安装指定版本。版本变化见{' '}
+        <a href="https://github.com/CRACKRAMMER/PrismDesign/releases">GitHub Releases</a>。
       </p>
-      <CopyCode text={`npm install --save-exact @crackrammer/prism-design-react@${version}`} />
+      <CopyCode text={`npm install --save-exact @crackrammer/prism-design-react@${publishedVersion}`} />
       <h2>使用组件</h2>
       <CopyCode
         text={
@@ -765,6 +777,7 @@ function Templates({ name }: { name: string }) {
     <article className="reading">
       <div className="eyebrow">STARTER TEMPLATES</div>
       <h1>应用模板</h1>
+      {upcoming && <p>当前预览 v{version} 模板，公开版 CLI 生成的内容可能有所不同。</p>}
       <nav className="chips">
         {Object.keys(templates).map((t) => (
           <a key={t} className={t === current ? 'active' : ''} href={'#templates/' + t}>
@@ -874,7 +887,8 @@ function App() {
           <section className="hero">
             <div>
               <span className="release">
-                <i /> v{version} · 开发预览
+                <i /> v{version}
+                {upcoming && ' · 文档预览'}
               </span>
               <h1>Prism Design</h1>
               <p>
@@ -979,7 +993,7 @@ function App() {
         </P.PrismProvider>
       </main>
       <footer className="wrap line">
-        <span>Prism Design · 开发预览</span>
+        <span>Prism Design</span>
         {import.meta.env.MODE === 'website' && <a href="/">项目目录</a>}
         {import.meta.env.MODE === 'website' && <a href={base + 'licenses.txt'}>第三方许可</a>}
         <a href="#studio">

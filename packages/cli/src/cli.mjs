@@ -63,6 +63,16 @@ function put(rel, data) {
     if (existsSync(temp)) unlinkSync(temp)
   }
 }
+function git(args, cwd) {
+  const result = spawnSync('git', args, { cwd, encoding: 'utf8' })
+  if (result.error?.code === 'ENOENT')
+    throw Error('Git is required for ' + args[0] + '. Install Git and check PATH.')
+  if (result.error) throw result.error
+  // merge-file reports the conflict count (capped at 127), diff reports 1 for differences.
+  if (result.status === null || result.status > (args[0] === 'diff' ? 1 : 127))
+    throw Error(result.stderr || 'Git failed: ' + args[0])
+  return result
+}
 function merge(base, local, target) {
   if (local === base || local === target) return target
   if (target === base) return local
@@ -74,8 +84,7 @@ function merge(base, local, target) {
       writeFileSync(f, v)
       return f
     })
-    const result = spawnSync('git', ['merge-file', '-p', ...files], { encoding: 'utf8' })
-    if (result.error) throw result.error
+    const result = git(['merge-file', '-p', ...files])
     return result.status === 0 ? result.stdout : undefined
   } finally {
     rmSync(work, { recursive: true, force: true })
@@ -135,7 +144,7 @@ function sourceFiles(names, ejected) {
     if (out.has(file)) return
     const data = readFileSync(join(dist, 'react', file), 'utf8')
     out.set(file, data)
-    for (const [, dep] of data.matchAll(/from\s*['"]\.\/([\w.-]+)['"]/g)) {
+    for (const [, dep] of data.matchAll(/(?:from|import)\s*['"]\.\/([\w.-]+)['"]/g)) {
       const next = [dep, dep + '.tsx', dep + '.ts'].find((n) => existsSync(join(dist, 'react', n)))
       if (next) include(next)
     }
@@ -147,7 +156,7 @@ function sourceFiles(names, ejected) {
     if (!file) throw Error('Missing source ' + name)
     include(file)
   }
-  if (exported.size) {
+  if (exported.size && [...out.values()].some((v) => v.includes('@crackrammer/prism-design-headless'))) {
     for (const file of readdirSync(join(dist, 'headless')).filter((f) => f.endsWith('.ts'))) {
       out.set(
         file === 'index.ts' ? 'headless.ts' : file,
@@ -155,7 +164,7 @@ function sourceFiles(names, ejected) {
       )
     }
     for (const [k, v] of out)
-      if (exported.has(k)) out.set(k, v.replaceAll('@crackrammer/prism-design-headless', './headless'))
+      out.set(k, v.replaceAll('@crackrammer/prism-design-headless', './headless'))
   }
   if (out.has('ui.module.css'))
     out.set('ui.module.css.d.ts', 'declare const css: Record<string, string>\nexport default css\n')
@@ -167,6 +176,9 @@ function main() {
     dry = args.includes('--dry-run') || command === 'diff'
   if (command === 'sync' && args.some((arg) => arg !== '--dry-run'))
     throw Error('Usage: prism-design sync [--dry-run]')
+  for (const arg of args)
+    if (arg.startsWith('-') && arg !== '--dry-run' && !(command === 'create' && arg === '--template'))
+      throw Error('Unknown option: ' + arg)
   const names = args.filter((x) => !x.startsWith('--'))
   if (!command || command === '--help') {
     console.log(
@@ -175,9 +187,16 @@ function main() {
     return
   }
   if (command === 'create') {
-    const name = args[0],
-      tpl = args.includes('--template') ? args[args.indexOf('--template') + 1] : 'minimal'
-    if (!name || !['minimal', 'desktop', 'dashboard', 'workbench', 'mobile'].includes(tpl))
+    const rest = args.filter((arg) => arg !== '--dry-run')
+    const index = rest.indexOf('--template')
+    const tpl = index < 0 ? 'minimal' : rest.splice(index, 2)[1]
+    const [name] = rest
+    if (
+      rest.length !== 1 ||
+      !name ||
+      name.startsWith('--') ||
+      !['minimal', 'desktop', 'dashboard', 'workbench', 'mobile'].includes(tpl)
+    )
       throw Error('Invalid template or destination')
     const dest = safe(name)
     if (existsSync(dest)) throw Error('Destination already exists')
@@ -196,8 +215,9 @@ function main() {
   }
   const pending = read(journal)
   if (command === 'recover') {
+    if (read(dir + '/writing') !== null)
+      throw Error('Check active writer before removing .prism/writing')
     if (!pending) return
-    if (read(dir + '/writing')) throw Error('Check active writer before removing .prism/writing')
     if (!dry) {
       restore(JSON.parse(pending))
       put(journal, null)
@@ -228,14 +248,17 @@ function main() {
   }
   if (!['add', 'eject', 'init', 'diff', 'update', 'sync'].includes(command))
     throw Error('Unknown command')
-  if (command === 'add' || command === 'eject') state.names = [...new Set([...state.names, ...names])]
-  if (command === 'eject') {
+  if (command === 'add' || command === 'eject') {
     const ids = Object.values(JSON.parse(readFileSync(join(dist, 'registry.json')))).flat()
-    const targets = names.map(
-      (n) => 'component:' + ids.find((id) => id.toLowerCase() === n.toLowerCase()),
-    )
-    if (!targets.length || targets.some((x) => !x)) throw Error('Specify a component')
-    state.ejected = [...new Set([...state.ejected, ...targets])]
+    const canonical = (n) => {
+      const id = ids.find((x) => x.toLowerCase() === n.toLowerCase())
+      if (!id) throw Error('Unknown component ' + n)
+      return id
+    }
+    if (!names.length) throw Error('Specify a component')
+    state.names = [...new Set([...state.names, ...names].map(canonical))]
+    if (command === 'eject')
+      state.ejected = [...new Set([...state.ejected, ...names.map((n) => 'component:' + canonical(n))])]
   }
   // A single generated module supplies both runtime values and types to both entry points.
   const generated = 'config.generated.ts'
@@ -292,10 +315,7 @@ function main() {
       try {
         writeFileSync(join(temp, 'local'), local ?? '')
         writeFileSync(join(temp, 'upstream'), target ?? '')
-        const diff = spawnSync('git', ['diff', '--no-index', '--', 'local', 'upstream'], {
-          cwd: temp,
-          encoding: 'utf8',
-        })
+        const diff = git(['diff', '--no-index', '--', 'local', 'upstream'], temp)
         console.log(f + '\n' + (diff.stdout || 'Git diff unavailable'))
       } finally {
         rmSync(temp, { recursive: true, force: true })
@@ -318,7 +338,8 @@ function main() {
     const project = JSON.parse(pkg),
       needed = new Set()
     for (const data of out.values()) {
-      for (const [, id] of data.matchAll(/['"](@crackrammer\/prism-design-[a-z-]+|qrcode)['"]/g)) needed.add(id)
+      for (const [, id] of data.matchAll(/['"](@crackrammer\/prism-design-[a-z-]+|qrcode)['"]/g))
+        needed.add(id)
     }
     if (needed.has('qrcode')) needed.add('@types/qrcode')
     let changed = false

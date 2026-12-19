@@ -73,6 +73,14 @@ node scripts/check-website.mjs
 
 从发布提交的干净源码重建，24 个 npm 归档和官网目录均可逐字节复现。63 个组件页共 114 个示例。9 个线上文件与构建目录逐字节一致。线上入口、跳转、工坊、模板、内部验证页和缺失资源的 404 检查通过。Chromium 的 21 项线上交互测试通过，另在 390 px 视口复测密码显隐开关、Esc 分层退出和动态行高列表前插。
 
+## 2026-12-19 · 1.0.0 文档预览
+
+仅更新 `projects-prism-design`，版本 `0da8e6bd-94ad-49a9-82a8-812e014d84e3` 承接全部流量。回退版本为 `55cfbe64-a6ae-4a9f-96c1-faea9fb8fdc4`。保持项目目录、域名、路由和缓存策略不变。未发布 npm 或 GitHub Release。
+
+[官网](https://projects.crackrammer.com/prism-design/)展示 1.0.0 候选版的 63 个组件和 125 个示例。公开 npm 安装仍指向 `0.2.0-preview.8`。正式包公开并完成安装核验后，再更新 [publishedVersion](apps/docs/src/main.tsx)，构建并复测官网。
+
+10 个公开文件与本地构建逐字节相同，带散列的资源保留不可变缓存。首次目录导航等待首页超时，重跑成功。复测覆盖安装提示、工坊、模板、无尾斜杠跳转、内部入口 404。390 px 下逐页比对示例数量，检查表格筛选、展开、源码以及 Dashboard 跨页排序。线上组件交互首轮通过 20 项，另 1 项等待 DatePicker 标题超时，原用例单独复跑通过。另以 390 和 1280 px 新会话分别验证目录访问、首页、日期页刷新、打开和 Esc 关闭，均通过。
+
 ## 新项目接入
 
 使用小写连字符路径，每个项目选择独立的 `projects-<slug>` Worker。设置资源前缀 `/<slug>/`，发布独立的静态资源目录，再添加 `projects.crackrammer.com/<slug>/*` 路由。先验证项目地址，再给目录添加卡片和无斜杠跳转。避免根级通配路由。路径匹配见 [Cloudflare Workers Routes](https://developers.cloudflare.com/workers/configuration/routing/routes/)。

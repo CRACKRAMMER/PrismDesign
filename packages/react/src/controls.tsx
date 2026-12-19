@@ -42,27 +42,55 @@ export const Combobox = styled('Combobox', Suggestions)
 function Mentions({
   skin,
   users,
+  value,
+  defaultValue = '',
   onChange,
-}: { users: string[]; onChange?: (text: string) => void } & Part) {
-  const [text, set] = R.useState('')
-  const match = text.match(/@([^\s@]*)$/)
-  function update(v: string) {
-    set(v)
-    onChange?.(v)
+}: {
+  users: string[]
+  value?: string
+  defaultValue?: string
+  onChange?: (text: string) => void
+} & Part) {
+  const [text, set] = useControllable(value, defaultValue, onChange)
+  const [caret, move] = R.useState<number | null>(null)
+  const input = R.useRef<HTMLInputElement>(null)
+  const pending = R.useRef<{ text: string; caret: number } | null>(null)
+  R.useLayoutEffect(() => {
+    const next = pending.current
+    pending.current = null
+    if (!next || next.text !== text) return
+    input.current?.focus()
+    input.current?.setSelectionRange(next.caret, next.caret)
+  })
+  const pos = Math.min(caret ?? text.length, text.length)
+  const match = text.slice(0, pos).match(/@([^\s@]*)$/)
+  function choose(user: string) {
+    if (!match) return
+    const tail = text.slice(pos).replace(/^[^\s@,，。!?！？:：;；]*/, '')
+    const prefix = text.slice(0, pos - match[0].length) + '@' + user + ' '
+    const next = prefix + tail.replace(/^ /, '')
+    pending.current = { text: next, caret: prefix.length }
+    move(prefix.length)
+    set(next)
   }
   return (
     <Flex vertical>
       <Input
         {...skin}
+        ref={input}
         value={text}
         placeholder={useMessages().mention}
-        onChange={(e) => update(e.target.value)}
+        onSelect={(e) => move(e.currentTarget.selectionStart)}
+        onChange={(e) => {
+          move(e.currentTarget.selectionStart)
+          set(e.currentTarget.value)
+        }}
       />
       {match &&
         users
-          .filter((x) => x.startsWith(match[1]))
+          .filter((x) => x.toLocaleLowerCase().startsWith(match[1].toLocaleLowerCase()))
           .map((x) => (
-            <Button key={x} onClick={() => update(text.slice(0, -match[0].length) + '@' + x + ' ')}>
+            <Button key={x} onClick={() => choose(x)}>
               {x}
             </Button>
           ))}
@@ -92,7 +120,7 @@ function Tree({ skin, items, onChange, value }: Items & { items: NodeItem[] } & 
     <ul {...skin} className={s.tree}>
       {(items as NodeItem[]).map((o) => (
         <li key={o.value}>
-          {o.children ? (
+          {o.children?.length ? (
             <details>
               <summary>{o.label}</summary>
               <Tree items={o.children} value={value} onChange={onChange} />
@@ -114,18 +142,10 @@ function Tree({ skin, items, onChange, value }: Items & { items: NodeItem[] } & 
 }
 function TreeSelect({ skin, items, ...p }: Omit<Items, 'items'> & { items: NodeItem[] } & Part) {
   const t = useMessages()
-  function flat(nodes: NodeItem[], depth = 0): Choice[] {
-    return nodes.flatMap((item) => [
-      {
-        ...item,
-        label: (
-          <>
-            {'  '.repeat(depth)}
-            {item.label}
-          </>
-        ),
-      },
-      ...flat(item.children ?? [], depth + 1),
+  function flat(nodes: NodeItem[], depth = 0): TreeChoice[] {
+    return nodes.flatMap(({ children, ...item }) => [
+      { ...item, depth },
+      ...flat(children ?? [], depth + 1),
     ])
   }
   return (
@@ -138,24 +158,28 @@ function TreeSelect({ skin, items, ...p }: Omit<Items, 'items'> & { items: NodeI
     />
   )
 }
+type TreeChoice = Choice & { depth?: number }
 function TreeOptions({
   skin,
-  options,
+  options: entries,
   value,
   onChange,
   label,
   disabled,
   id,
 }: Part & {
-  options: Choice[]
+  options: TreeChoice[]
   value?: string
   onChange?: (v: string) => void
   label: string
   disabled?: boolean
   id?: string
 }) {
+  // A value identifies one selection. Keep the first node in traversal order.
+  const nodes = new Map<string, TreeChoice>()
+  for (const entry of entries) if (!nodes.has(entry.value)) nodes.set(entry.value, entry)
+  const options = [...nodes.values()]
   const [key, set] = useControllable(value, options.find((o) => !o.disabled)?.value ?? '', onChange)
-  const labels = new Map(options.map((o) => [o.value, o.label]))
   return (
     <InternalList
       skin={skin}
@@ -166,8 +190,15 @@ function TreeOptions({
       value={[key]}
       onChange={(v) => set(v[0])}
       options={options.map((o) => ({ ...o, label: typeof o.label === 'string' ? o.label : o.value }))}
-      renderOption={(o) => labels.get(o.value)}
-      renderValue={(selected) => labels.get(selected[0]?.value)}
+      renderOption={(o) => {
+        const node = nodes.get(o.value)
+        return node?.depth ? (
+          <span style={{ paddingInlineStart: node.depth + 'em' }}>{node.label}</span>
+        ) : (
+          node?.label
+        )
+      }}
+      renderValue={(selected) => nodes.get(selected[0]?.value)?.label}
     />
   )
 }
@@ -186,6 +217,7 @@ function Cascader({
     return (
       <>
         <TreeOptions
+          key={JSON.stringify(path.slice(0, i))}
           label={t.level.replace('{n}', String(i + 1))}
           options={[{ value: '', label: t.choose }, ...list]}
           value={path[i] ?? ''}
@@ -264,8 +296,9 @@ function Menu({
       className={horizontal ? s.group : s.stack}
       onKeyDown={(e) => {
         if (!keyboard || e.altKey || e.ctrlKey || e.metaKey) return
-        const next = horizontal ? 'ArrowRight' : 'ArrowDown',
-          prev = horizontal ? 'ArrowLeft' : 'ArrowUp'
+        const rtl = e.currentTarget.matches(':dir(rtl)')
+        const next = horizontal ? (rtl ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown',
+          prev = horizontal ? (rtl ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp'
         if (![prev, next, 'Home', 'End'].includes(e.key)) return
         const nodes = Array.from(
           e.currentTarget.querySelectorAll<HTMLElement>(':scope > button:enabled,:scope > a[href]'),
@@ -338,8 +371,12 @@ function Tabs({
               const list = items.filter((a) => !a.disabled),
                 j = list.indexOf(x),
                 n = list.length
+              const delta = e.currentTarget.matches(':dir(rtl)') ? -1 : 1
               const to = (
-                { ArrowRight: j + 1, ArrowLeft: j - 1, Home: 0, End: n - 1 } as Record<string, number>
+                { ArrowRight: j + delta, ArrowLeft: j - delta, Home: 0, End: n - 1 } as Record<
+                  string,
+                  number
+                >
               )[e.key]
               if (to === undefined || !n) return
               e.preventDefault()
@@ -504,6 +541,8 @@ function Dropdown({
       <div
         ref={anchor}
         tabIndex={0}
+        aria-haspopup="menu"
+        aria-expanded={open}
         onContextMenu={(e) => {
           e.preventDefault()
           set(true)
@@ -566,6 +605,20 @@ function Tooltip({ skin, label, children }: R.PropsWithChildren<{ label: Child }
   const [open, set] = R.useState(false),
     id = R.useId(),
     anchor = R.useRef<HTMLSpanElement>(null)
+  R.useLayoutEffect(() => {
+    const host = anchor.current!
+    const child = host.querySelector<HTMLElement>(
+      'button:enabled,input:enabled,a[href],select:enabled,textarea:enabled,[tabindex="0"]',
+    )
+    host.tabIndex = child ? -1 : 0
+    if (!child || !open) return
+    const saved = child.getAttribute('aria-describedby')
+    child.setAttribute('aria-describedby', [saved, id].filter(Boolean).join(' '))
+    return () => {
+      if (saved === null) child.removeAttribute('aria-describedby')
+      else child.setAttribute('aria-describedby', saved)
+    }
+  }, [children, open, id])
   return (
     <>
       <span
@@ -632,13 +685,32 @@ function Upload({
               e.preventDefault()
               const input = field.current
               if (!input || input.matches(':disabled') || !e.dataTransfer.files.length) return
-              const dt = new DataTransfer()
+              const win = input.ownerDocument.defaultView!
+              const dt = new win.DataTransfer()
+              const accepts = input.accept
+                .toLowerCase()
+                .split(',')
+                .map((v) => v.trim())
+                .filter(Boolean)
               for (const file of Array.from(e.dataTransfer.files)) {
+                if (
+                  accepts.length &&
+                  !accepts.includes('*/*') &&
+                  !accepts.some((rule) =>
+                    rule.startsWith('.')
+                      ? file.name.toLowerCase().endsWith(rule)
+                      : rule.endsWith('/*')
+                        ? file.type.toLowerCase().startsWith(rule.slice(0, -1))
+                        : file.type.toLowerCase() === rule,
+                  )
+                )
+                  continue
                 dt.items.add(file)
                 if (!input.multiple) break
               }
+              if (!dt.files.length) return
               input.files = dt.files
-              input.dispatchEvent(new Event('change', { bubbles: true }))
+              input.dispatchEvent(new win.Event('change', { bubbles: true }))
             }
           : undefined
       }
@@ -682,78 +754,249 @@ function Carousel({ skin, items }: { items: Child[] } & Part) {
     </section>
   )
 }
+type Sort<T> = { key: keyof T; direction: 'asc' | 'desc' }
+type Filters = Record<string, string>
+type Column<T> = {
+  key: keyof T
+  title: Child
+  render?: (row: T) => Child
+  sort?: (a: T, b: T) => number
+  filters?: readonly { value: string; label: string }[]
+  onFilter?: (value: string, row: T) => boolean
+  fixed?: 'start' | 'end'
+  width?: number
+}
 export function Table<T>(
-  props: Appearance<'Table'> & {
-    rows: T[]
-    columns: { key: keyof T; title: Child; render?: (row: T) => Child; sort?: (a: T, b: T) => number }[]
-    rowKey: (r: T) => string
-    loading?: boolean
-    selected?: string[]
-    onSelect?: (keys: string[]) => void
-  },
+  props: Appearance<'Table'> &
+    Omit<R.ComponentProps<'div'>, 'onSelect' | 'onChange' | 'color'> & {
+      rows: readonly T[]
+      columns: readonly Column<T>[]
+      rowKey: (row: T) => string
+      loading?: boolean
+      selected?: readonly string[]
+      onSelect?: (keys: string[]) => void
+      sort?: Sort<T> | null
+      filters?: Filters
+      pagination?: { pageSize: number; page?: number }
+      onChange?: (state: { sort: Sort<T> | null; filters: Filters; page: number }) => void
+      stickyHeader?: boolean
+      expandedRowRender?: (row: T) => Child
+    },
 ) {
   const {
     attrs,
-    rest: { rows, columns, rowKey, loading, selected, onSelect },
+    rest: {
+      rows,
+      columns,
+      rowKey,
+      loading,
+      selected,
+      onSelect,
+      sort: controlled,
+      filters: controlledFilters,
+      pagination,
+      onChange,
+      stickyHeader,
+      expandedRowRender,
+      ...dom
+    },
   } = useAppearance('Table', props)
-  const [sort, set] = R.useState({ i: -1, direction: 1 }),
-    compare = columns[sort.i]?.sort
-  const data = compare ? [...rows].sort((a, b) => sort.direction * compare(a, b)) : rows
+  const [localSort, setSort] = R.useState<Sort<T> | null>(null)
+  const [localFilters, setFilters] = R.useState<Filters>({})
+  const [current, setPage] = R.useState(1)
+  const [expanded, expand] = R.useState<string[]>([])
+  const sort = controlled === undefined ? localSort : controlled
+  const filterKeys = new Set(columns.filter((c) => c.filters).map((c) => String(c.key)))
+  const activeFilters = (values: Filters) =>
+    Object.fromEntries(Object.entries(values).filter(([key]) => filterKeys.has(key)))
+  const filters = activeFilters(controlledFilters ?? localFilters)
+  R.useLayoutEffect(() => {
+    if (Object.keys(localFilters).some((key) => !filterKeys.has(key)))
+      setFilters(activeFilters(localFilters))
+  }, [columns, localFilters])
+  const compare = columns.find((c) => c.key === sort?.key)?.sort
+  const visible = rows.filter((row) =>
+    columns.every((c) => {
+      const key = String(c.key),
+        v = Object.hasOwn(filters, key) ? filters[key] : ''
+      return !v || !c.filters || (c.onFilter ? c.onFilter(v, row) : String(row[c.key]) === v)
+    }),
+  )
+  if (compare && sort) visible.sort((a, b) => (sort.direction === 'asc' ? 1 : -1) * compare(a, b))
+  const size =
+    pagination && Number.isFinite(pagination.pageSize)
+      ? Math.max(1, Math.floor(pagination.pageSize))
+      : visible.length || 1
+  const pages = Math.max(1, Math.ceil(visible.length / size))
+  const page = Math.min(pages, Math.max(1, Math.trunc(pagination?.page ?? current) || 1))
+  R.useLayoutEffect(() => {
+    if (pagination?.page === undefined && current !== page) setPage(page)
+  }, [current, page, pagination?.page])
+  const data = visible.slice((page - 1) * size, page * size)
   const t = useMessages()
+  function change(nextSort: Sort<T> | null, nextFilters: Filters, nextPage = 1) {
+    if (controlled === undefined) setSort(nextSort)
+    if (!controlledFilters) setFilters(nextFilters)
+    if (pagination?.page === undefined) setPage(nextPage)
+    onChange?.({ sort: nextSort, filters: nextFilters, page: nextPage })
+  }
+  const header = R.useRef<HTMLTableRowElement>(null)
+  const pinActions = columns.some((c) => c.fixed === 'start')
+  // Use the real column tracks, including action cells, borders and extra
+  // width distributed by automatic table layout. Logical offsets work in RTL.
+  const layout = JSON.stringify([
+    !!expandedRowRender,
+    !!onSelect,
+    columns.map((c) => [String(c.key), c.fixed]),
+  ])
+  R.useLayoutEffect(() => {
+    const row = header.current!
+    const cells = Array.from(row.cells)
+    const table = row.closest('table')!
+    const update = () => {
+      const widths = cells.map((el) => el.getBoundingClientRect().width)
+      for (const side of ['start', 'end']) {
+        let offset = 0
+        for (let i = 0; i < cells.length; i++) {
+          const j = side === 'start' ? i : cells.length - 1 - i
+          if (cells[j].dataset.fixed !== side) continue
+          table.style.setProperty('--pd-col-' + j, offset + 'px')
+          offset += widths[j]
+        }
+      }
+    }
+    if (!cells.some((el) => el.dataset.fixed)) return
+    update()
+    const observer = new row.ownerDocument.defaultView!.ResizeObserver(update)
+    for (const cell of cells) if (cell.dataset.fixed) observer.observe(cell, { box: 'border-box' })
+    return () => observer.disconnect()
+  }, [layout])
+  function pinned(index: number, fixed?: 'start' | 'end', width?: number) {
+    const w = width ?? (fixed ? 144 : undefined)
+    return {
+      'data-fixed': fixed,
+      style: {
+        minWidth: w,
+        width: w,
+        maxWidth: fixed ? w : undefined,
+        overflowWrap: 'anywhere',
+        insetInlineStart: fixed === 'start' ? 'var(--pd-col-' + index + ',0px)' : undefined,
+        insetInlineEnd: fixed === 'end' ? 'var(--pd-col-' + index + ',0px)' : undefined,
+      } as R.CSSProperties,
+    }
+  }
+  const action = (i: number) => (pinActions ? pinned(i, 'start', 56) : {})
+  const column = (c: Column<T>, i: number) =>
+    pinned(i + Number(!!expandedRowRender) + Number(!!onSelect), c.fixed, c.width)
   return (
-    <div {...attrs} style={{ overflow: 'auto' }}>
+    <div {...attrs} {...dom} style={{ overflow: 'auto', ...attrs.style, ...dom.style }}>
       <table className={s.table} aria-busy={loading}>
-        <thead>
-          <tr>
-            {onSelect && <th>{t.select}</th>}
+        <thead data-sticky={stickyHeader || undefined}>
+          <tr ref={header}>
+            {expandedRowRender && <th {...action(0)} aria-label={t.expand} />}
+            {onSelect && <th {...action(Number(!!expandedRowRender))}>{t.select}</th>}
             {columns.map((c, i) => (
               <th
                 key={String(c.key)}
-                aria-sort={sort.i !== i ? undefined : sort.direction === 1 ? 'ascending' : 'descending'}
+                {...column(c, i)}
+                aria-sort={
+                  sort?.key !== c.key ? undefined : sort.direction === 'asc' ? 'ascending' : 'descending'
+                }
               >
                 {c.sort ? (
                   <button
                     type="button"
-                    onClick={() => set({ i, direction: sort.i === i ? -sort.direction : 1 })}
+                    onClick={() =>
+                      change(
+                        sort?.key === c.key && sort.direction === 'desc'
+                          ? null
+                          : {
+                              key: c.key,
+                              direction:
+                                sort?.key === c.key && sort.direction === 'asc' ? 'desc' : 'asc',
+                            },
+                        filters,
+                      )
+                    }
                   >
                     {c.title} ↕
                   </button>
                 ) : (
                   c.title
                 )}
+                {c.filters && (
+                  <select
+                    className={s.input}
+                    aria-label={t.filter + ' ' + (typeof c.title === 'string' ? c.title : String(c.key))}
+                    value={Object.hasOwn(filters, String(c.key)) ? filters[String(c.key)] : ''}
+                    onChange={(e) => change(sort, { ...filters, [String(c.key)]: e.target.value })}
+                  >
+                    <option value="">{t.all}</option>
+                    {c.filters.map((f) => (
+                      <option key={f.value} value={f.value}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {data.map((r) => {
-            const k = rowKey(r)
+          {data.map((row) => {
+            const k = rowKey(row),
+              open = expanded.includes(k)
             return (
-              <tr key={k}>
-                {onSelect && (
-                  <td>
-                    <Checkbox
-                      checked={selected?.includes(k) ?? false}
-                      aria-label={k}
-                      onChange={(e) =>
-                        onSelect(
-                          e.target.checked
-                            ? [...(selected ?? []), k]
-                            : (selected ?? []).filter((x) => x !== k),
-                        )
-                      }
-                    />
-                  </td>
+              <R.Fragment key={k}>
+                <tr aria-selected={selected ? selected.includes(k) : undefined}>
+                  {expandedRowRender && (
+                    <td {...action(0)}>
+                      <Button
+                        variant="text"
+                        aria-label={t.expand + ' ' + k}
+                        aria-expanded={open}
+                        onClick={() => expand(open ? expanded.filter((x) => x !== k) : [...expanded, k])}
+                      >
+                        {open ? '−' : '+'}
+                      </Button>
+                    </td>
+                  )}
+                  {onSelect && (
+                    <td {...action(Number(!!expandedRowRender))}>
+                      <Checkbox
+                        checked={selected?.includes(k) ?? false}
+                        aria-label={k}
+                        onChange={(e) =>
+                          onSelect(
+                            e.target.checked
+                              ? [...(selected ?? []), k]
+                              : (selected ?? []).filter((x) => x !== k),
+                          )
+                        }
+                      />
+                    </td>
+                  )}
+                  {columns.map((c, i) => (
+                    <td key={String(c.key)} {...column(c, i)}>
+                      {c.render ? c.render(row) : String(row[c.key] ?? '')}
+                    </td>
+                  ))}
+                </tr>
+                {open && expandedRowRender && (
+                  <tr data-slot="expanded">
+                    <td colSpan={columns.length + 1 + Number(!!onSelect)}>{expandedRowRender(row)}</td>
+                  </tr>
                 )}
-                {columns.map((c) => (
-                  <td key={String(c.key)}>{c.render ? c.render(r) : String(r[c.key] ?? '')}</td>
-                ))}
-              </tr>
+              </R.Fragment>
             )
           })}
         </tbody>
       </table>
-      {loading ? <div role="status">{t.loading}</div> : !rows.length && <Empty />}
+      {loading ? <div role="status">{t.loading}</div> : !visible.length && <Empty />}
+      {pagination && pages > 1 && (
+        <Pagination page={page} total={pages} onChange={(n) => change(sort, filters, n)} />
+      )}
     </div>
   )
 }

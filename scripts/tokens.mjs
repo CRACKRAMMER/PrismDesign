@@ -24,14 +24,12 @@ function metric(key, value) {
 for (const size of ['compact', 'default', 'comfortable']) {
   metric('CONTROL_' + size.toUpperCase(), metrics.control[size])
   metric('GAP_' + size.toUpperCase(), metrics.gap[size])
-  metricCSS +=
-    '[data-pd-density="' +
-    size +
-    '"]{--pd-h:' +
-    metrics.control[size] +
-    'px;--pd-gap:' +
-    metrics.gap[size] +
-    'px;}'
+  const sizeVar = (key, group) => {
+    const base = group.default
+    const delta = group[size] - base
+    return `max(0px, calc(var(--pd-base-${key}, ${base}px) + ${delta}px))`
+  }
+  metricCSS += `[data-pd-density="${size}"]{--pd-h:${sizeVar('height', metrics.control)};--pd-gap:${sizeVar('spacing', metrics.gap)};}`
 }
 metric('DURATION_MS', metrics.duration)
 metric('FONT_SIZE', metrics.fontSize)
@@ -39,22 +37,12 @@ for (const [design, [radius, ...modes]] of Object.entries(themes)) {
   if (!/^[a-z]+$/.test(design) || !Number.isInteger(radius) || modes.length !== 2)
     throw Error('Bad theme ' + design)
   const selector = '[data-pd-root]'
-  let css =
-    '@layer pd.theme{' +
-    metricCSS +
-    selector +
-    '{--pd-radius:' +
-    radius +
-    'px;--pd-font-size:' +
-    metrics.fontSize +
-    'px;--pd-duration:' +
-    metrics.duration +
-    'ms;}'
+  let css = `@layer pd.theme{${metricCSS}${selector}{--pd-radius:var(--pd-base-radius,${radius}px);--pd-font-size:var(--pd-base-font-size,${metrics.fontSize}px);--pd-duration:${metrics.duration}ms;}`
   for (const [i, mode] of ['light', 'dark'].entries()) {
     const values = modes[i].split(' ')
     if (values.length !== keys.length || !values.every((v) => /^[a-f0-9]{6}$/.test(v)))
       throw Error('Palette ' + design)
-    const vars = keys.map((k, j) => '--pd-' + k + ':#' + values[j] + ';').join('')
+    const vars = keys.map((k, j) => `--pd-${k}:var(--pd-${mode}-${k},#${values[j]});`).join('')
     css += selector + '[data-pd-mode="' + mode + '"]{color-scheme:' + mode + ';' + vars + '}'
     css +=
       (i ? '@media(prefers-color-scheme:dark){' : '') +

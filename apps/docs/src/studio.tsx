@@ -103,9 +103,12 @@ export function Studio({
                   type="number"
                   key={revision + '-' + String(vars[k])}
                   defaultValue={vars[k]}
-                  onBlur={(e) =>
-                    change({ ...config, variables: { ...vars, [k]: e.target.valueAsNumber } })
-                  }
+                  onBlur={({ currentTarget: field }) => {
+                    const variables = { ...vars }
+                    if (field.value === '' && !field.validity.badInput) delete variables[k]
+                    else variables[k] = field.valueAsNumber
+                    change({ ...config, variables })
+                  }}
                 />
               </label>
             ))}

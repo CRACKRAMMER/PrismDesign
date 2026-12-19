@@ -26,7 +26,7 @@ export function updater(check: () => Promise<{ version: string; install: () => P
       }
     },
     async install() {
-      if (!target || status.read() !== 'available') throw Error('No update')
+      if (!target || !['available', 'failed'].includes(status.read())) throw Error('No update')
       status.write('installing')
       try {
         await target.install()

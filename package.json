@@ -14,7 +14,8 @@
     "review:components": "node scripts/review-components.mjs",
     "test:consumer": "node scripts/consumer.mjs",
     "preview": "vite preview apps/docs",
-    "preview:prepare": "pnpm test && pnpm run test:consumer && node scripts/preview.mjs",
+    "release:prepare": "pnpm test && pnpm run test:consumer && node scripts/prepare-release.mjs",
+    "pack:app": "pnpm build && node scripts/pack-local-react.mjs",
     "pack:local": "pnpm --filter '@crackrammer/prism-design-*' pack --pack-destination .artifacts",
     "test:appearance": "pnpm build && node scripts/consumer.mjs --visual"
   },

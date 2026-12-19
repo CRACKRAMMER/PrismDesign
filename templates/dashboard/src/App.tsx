@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import * as P from '@crackrammer/prism-design-react'
 
 export default function App() {
@@ -26,7 +26,9 @@ export default function App() {
         选中项目 <strong>{selected.length}</strong>
       </P.Card>
       <P.Table
-        rows={rows.slice((page - 1) * 2, page * 2)}
+        rows={rows}
+        pagination={{ pageSize: 2, page }}
+        onChange={({ page }) => setPage(page)}
         columns={[
           { key: 'name', title: '项目', sort: (a, b) => a.name.localeCompare(b.name) },
           { key: 'progress', title: '进度', render: (r) => <P.Progress value={r.progress} /> },
@@ -35,7 +37,6 @@ export default function App() {
         selected={selected}
         onSelect={select}
       />
-      <P.Pagination page={page} total={2} onChange={setPage} />
     </P.Flex>
   )
 }

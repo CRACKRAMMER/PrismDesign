@@ -50,6 +50,13 @@ try {
       (await page.locator('body').innerText()),
     stale,
   )
+  await page.goto(base + 'prism-design/#start')
+  await page.getByRole('heading', { name: '快速开始', exact: true }).waitFor()
+  const guide = await page.locator('article.reading').innerText()
+  const installed = guide.match(/npm install --save-exact @crackrammer\/prism-design-react@(\S+)/)?.[1]
+  assert.ok(installed && installed !== '0.0.0-stage')
+  if (installed !== version) assert.match(guide, /尚未发布/)
+  console.log('Docs', version, 'npm install', installed)
   await page.goto(base + 'prism-design/#components/Typography')
   await page.getByRole('heading', { level: 1, name: 'Typography', exact: true }).waitFor()
   assert.doesNotMatch(await page.locator('.demo').first().innerText(), stale)
