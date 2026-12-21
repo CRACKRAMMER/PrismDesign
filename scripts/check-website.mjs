@@ -138,6 +138,15 @@ try {
       page.workers().some((worker) => worker.url().includes('/prism-design/assets/pdf.worker.min-')),
     )
   }
+  if (installed === version) {
+    assert.doesNotMatch(guide, /暂时仅提供/)
+    const ids = JSON.parse(readFileSync('release-groups.json', 'utf8')).extensions
+    for (const id of ids) {
+      await page.goto(base + 'prism-design/#extensions/' + id)
+      const href = `https://www.npmjs.com/package/@crackrammer/prism-design-${id}/v/${version}`
+      await page.locator(`.extensions section a[href="${href}"]`).waitFor()
+    }
+  }
   assert.deepEqual(errors, [])
   for (const path of [
     'prism-design/integration.html',

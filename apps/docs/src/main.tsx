@@ -75,8 +75,6 @@ const commands = Object.entries(groups).flatMap(([group, list]) =>
 )
 const repo = 'https://github.com/CRACKRAMMER/PrismDesign'
 const releaseUrl = repo + '/releases/tag/v' + version
-// Optional packages can reach npm independently of the core.
-const npmExtensions = new Set(['code-editor'])
 const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
 const base = import.meta.env.BASE_URL
 const store = P.browserStore(base === '/' ? undefined : 'prism-design:' + base + ':preferences')
@@ -872,11 +870,6 @@ function Guide() {
         <a href="https://github.com/CRACKRAMMER/PrismDesign/releases">GitHub Releases</a>。
       </p>
       <CopyCode text={install} />
-      {!npmPending && npmExtensions.size < catalog.length && (
-        <p>
-          部分可选扩展暂时仅提供 <a href={releaseUrl}>GitHub 归档</a>。请在各扩展页查看获取方式。
-        </p>
-      )}
       <h2>使用组件</h2>
       <CopyCode
         text={
@@ -1195,10 +1188,7 @@ function App() {
             <Catalog config={config} section={section} name={name} />
           ) : page === 'extensions' ? (
             <Suspense fallback={<p>加载扩展…</p>}>
-              <Extensions
-                name={name}
-                archiveUrl={npmPending || !npmExtensions.has(name) ? releaseUrl : undefined}
-              />
+              <Extensions name={name} archiveUrl={npmPending ? releaseUrl : undefined} />
             </Suspense>
           ) : page === 'templates' ? (
             <Templates name={name} />

@@ -44,7 +44,7 @@ pnpm dev
 
 ## 接入方式
 
-**1.1.0 的核心包、CLI 和 CodeEditor 已可从 npm 安装。** 其他 8 个扩展包可从 [GitHub 正式版归档](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v1.1.0) 下载。
+**1.1.0 的 33 个包均可通过 npm 安装。** 9 个可选扩展按需安装，详见[扩展目录](https://projects.crackrammer.com/prism-design/#extensions)。也可下载 [GitHub 正式版归档](https://github.com/CRACKRAMMER/PrismDesign/releases/tag/v1.1.0)。
 
 工作区内通过 workspace 依赖引用各包。在已有 React 19 和 React DOM 19 的工程中锁定版本。从本地归档迁移时，更新依赖和锁文件，确认能从 npm 重新安装后再移除旧归档。
 
